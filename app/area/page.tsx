@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { backend, session } from "../../lib/access";
 import { languages, locale } from "../../lib/access-copy";
 import { logout } from "../login/actions";
+import { InviteDialog } from "./invite-dialog";
 import { manage } from "./actions";
 import { Directory, type Entry, type Role } from "./directory";
 export default async function Area({
@@ -89,9 +90,11 @@ export default async function Area({
 					{q.status && (
 						<p role="status">{q.status === "done" ? t.done : t.failed}</p>
 					)}
-					<section>
-						<h2>{t.invite}</h2>
-						<form className="invite-row" action={manage}>
+					<InviteDialog
+						title={t.invite}
+						cancel={{ it: "Annulla", en: "Cancel", es: "Cancelar" }[lang]}
+					>
+						<form className="invite-form" action={manage}>
 							{language}
 							<label>
 								{t.name}
@@ -117,7 +120,7 @@ export default async function Area({
 								{t.invite}
 							</button>
 						</form>
-					</section>
+					</InviteDialog>
 					<Directory
 						entries={entries}
 						lang={lang}
