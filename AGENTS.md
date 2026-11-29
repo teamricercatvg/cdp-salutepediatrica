@@ -12,7 +12,7 @@ cinque ruoli distinti (studente, docente, tutor, manager, admin), interfaccia IT
 e soltanto il percorso standard; uditori e singoli insegnamenti sono rinviati.
 Il bando definitivo non è ancora disponibile: distinguere configurazioni preparatorie,
 decisioni progettuali e conferme istituzionali pendenti. M0 è completata sul piano
-documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 è la prossima milestone.
+documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 introduce schema, autorizzazioni e file privati. [Guida M2](docs/m2/SCHEMA_E_FILE.md). Lavorare su main e direttamente in produzione. Il vecchio stack remoto di collaudo è fermo. M3 è la prossima milestone.
 
 - Checkout: `/Users/stefanolaptop/Documents/codex_new/cdp-software`.
 - Repository pubblica: `https://github.com/teamricercatvg/cdp-salutepediatrica`, branch `main`.
@@ -90,7 +90,7 @@ bash scripts/github.sh api repos/teamricercatvg/cdp-salutepediatrica/commits/<SH
 - Il wrapper Supabase legge la configurazione privata locale e raggiunge il database tramite SSH. Il database è pubblicato sul solo loopback del server, porta `15432`; non esporlo su Internet.
 - Non stampare, committare o inserire in documenti password, token, chiavi private o dump con dati personali. La repository è pubblica.
 - `.env.example` contiene solo nomi e valori pubblici; `.env.local`, `.env.*` e `.vercel/` sono esclusi da Git. `.vercelignore` esclude i file `.env` dai deploy del sorgente.
-- Variabili già predisposte su Vercel in production, development e preview: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+- Variabili già predisposte su Vercel in production e development: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 - La chiave anon è destinata al client; la **service role deve restare esclusivamente server**, senza prefisso `NEXT_PUBLIC_` e senza importazioni nel bundle client. Definire autorizzazioni e RLS prima di esporre dati degli studenti.
 - Per gli aggiornamenti env usare il wrapper Vercel con `env add <NOME> <ambiente> --value "$valore" --force --yes`. Specificare `--type config` per la chiave anon pubblica e `--type secret` per la service role. Non stampare le variabili shell.
 - `vercel env ls` verifica presenza e ambienti, ma può mostrare valori cifrati: non interpretarli come contenuto reale delle variabili.

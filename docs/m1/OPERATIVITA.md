@@ -1,6 +1,8 @@
 # M1 · Ambienti e recupero
 
-## Collaudo
+Dal 29 novembre 2026 il progetto lavora su main e direttamente in produzione. Lo stack di collaudo è fermo. La sezione seguente documenta la precedente configurazione M1. Vedere la [guida corrente M2](../m2/SCHEMA_E_FILE.md).
+
+## Collaudo storico
 
 Il frontend in sviluppo e in preview usa l’API `https://supabase.salutepediatricaglobale.it/cdp-collaudo`. Il dominio è condiviso per scelta del responsabile. Traefik instrada il prefisso al gateway del progetto Compose `cdp-m1`. Il sito di produzione usa l’API alla radice del dominio. La build delle preview e l’avvio in sviluppo verificano entrambi gli URL e le impronte SHA-256 delle chiavi anon e service role. Una rotazione richiede l’aggiornamento contestuale delle impronte e degli ambienti. Conservare le chiavi nei file locali ignorati da Git e nelle variabili Vercel del relativo ambiente.
 

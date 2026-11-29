@@ -1,0 +1,7 @@
+[Unit]
+Description=Verifica periodica documenti CDP
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+[Install]
+WantedBy=timers.target

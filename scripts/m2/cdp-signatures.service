@@ -1,0 +1,6 @@
+[Unit]
+Description=Aggiornamento firme antivirus CDP
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker run --rm --memory=2g -v cdp-m2-signatures:/var/lib/clamav cdp-m2-scan freshclam --stdout

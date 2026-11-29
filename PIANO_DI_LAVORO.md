@@ -1,6 +1,6 @@
 # Piano di lavoro — Gestionale dei corsi di perfezionamento
 
-Data: 22 settembre 2026. Stato: M0 completata come specifica preparatoria; M1 implementata e verificata in collaudo il 29 novembre 2026. M2 e successive da avviare. [Ambienti e procedure M1](docs/m1/OPERATIVITA.md). Consegne e decisioni: [Specifiche M0](docs/m0/SPECIFICHE_FUNZIONALI.md).
+Data: 22 settembre 2026. Stato: M0 completata come specifica preparatoria; M1 implementata e verificata in collaudo il 29 novembre 2026. M2 implementata in produzione il 29 novembre 2026. Prossima milestone M3. [Consegne M2](docs/m2/SCHEMA_E_FILE.md). [Ambienti e procedure M1](docs/m1/OPERATIVITA.md). Consegne e decisioni: [Specifiche M0](docs/m0/SPECIFICHE_FUNZIONALI.md).
 
 ## 1. Istruzioni generali per tutte le fasi di sviluppo
 
@@ -533,7 +533,7 @@ Aggiornare questa tabella dopo ogni milestone; mantenere un registro separato de
 | --- | --- | --- | --- |
 | M0 — Specifiche | Completata per progettazione; dati istituzionali preparatori | [Consegne e verifiche](docs/m0/SPECIFICHE_FUNZIONALI.md), [punti aperti e termini](docs/m0/FONTI_E_DECISIONI.md) | Non applicabile |
 | M1 — Ambienti e continuità | Da avviare | — | — |
-| M2 — Dati e autorizzazioni | Da avviare | — | — |
+| M2 — Dati e autorizzazioni | Implementata in produzione | 29 novembre 2026 | [Schema, policy e file](docs/m2/SCHEMA_E_FILE.md) |
 | M3 — Accessi e ruoli | Da avviare | — | — |
 | M4 — Corsi e moduli | Da avviare | — | — |
 | M5 — Ammissioni | Da avviare | — | — |

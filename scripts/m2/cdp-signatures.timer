@@ -1,0 +1,7 @@
+[Unit]
+Description=Aggiornamento giornaliero firme CDP
+[Timer]
+OnCalendar=daily
+Persistent=true
+[Install]
+WantedBy=timers.target

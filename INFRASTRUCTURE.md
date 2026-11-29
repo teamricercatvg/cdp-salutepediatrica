@@ -27,11 +27,11 @@
 - Account amministratore Coolify creato con teamricercatvg@gmail.com; registrazioni ulteriori disabilitate.
 - Supabase installato nel servizio `nbjf4rky9szio1wij3hlyphb`, progetto Coolify `cdp-salutepediatrica`.
 - API Auth e REST verificate via tunnel SSH; Studio protetto da autenticazione. Registrazione pubblica e utenti anonimi disabilitati.
-- Database pubblicato solo su loopback server `127.0.0.1:15432`; query CLI verificata. Nessuna tabella applicativa creata.
+- Database pubblicato solo su loopback server `127.0.0.1:15432`; query CLI verificata. Schema applicativo e Storage privato attivi dalla M2.
 - Endpoint predisposti: `https://supabase.salutepediatricaglobale.it` e `https://coolify.salutepediatricaglobale.it`. Record A in Aruba verso 89.58.61.66 propagati; certificati HTTPS verificati. Auth health, REST e Studio autenticato rispondono 200.
 - Pagina provvisoria pubblicata e verificata in HTTPS su `www.salutepediatricaglobale.it` e `salutepediatricaglobale.it`; layout verificato desktop e mobile 390px.
 - DNS Vercel: `www` CNAME `16e6eec4ce0985fc.vercel-dns-017.com`; `@` A `216.198.79.1` e `64.29.17.1`. Record di posta preservati.
-- Variabili Supabase predisposte su Vercel in production, development e preview. La chiave anon è destinata al client; la service role è esclusivamente server e salvata come secret. La pagina provvisoria non usa il database.
+- Variabili Supabase predisposte su Vercel in production e development. La chiave anon è destinata al client; la service role è esclusivamente server e salvata come secret. La pagina provvisoria non usa il database.
 - Backup giornaliero con `cdp-backup.timer` alle 02:30 Europe/Rome, retention 14 giorni sul server. Script `/usr/local/sbin/cdp-backup`, sorgente `scripts/backup-server.sh`.
 - Backup verificato: `/var/backups/cdp-salutepediatrica/20260905T133512Z`, include dump logici, archivio fisico del cluster PostgreSQL con WAL, database Coolify, configurazione e MinIO Storage.
 - Archivio fisico verificato con `pg_verifybackup`, poi avviato con la stessa immagine PostgreSQL in container isolato senza rete. Query su `postgres`, `auth.users` e `storage.buckets` riuscite; ambiente di prova rimosso.

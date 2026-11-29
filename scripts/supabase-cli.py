@@ -41,6 +41,7 @@ def main():
         command = ['supabase', 'gen', 'types'] if sys.argv[1] == 'types' else ['supabase', 'db', sys.argv[1]]
         command += ['--db-url', url, *sys.argv[2:]]
         env = os.environ.copy()
+        env["PGSSLMODE"] = "disable"  # Loopback with transport encrypted by SSH.
         env.pop('SUPABASE_ACCESS_TOKEN', None)
         result = subprocess.run(command, env=env, capture_output=True, text=True)
         for stream, target in [(result.stdout, sys.stdout), (result.stderr, sys.stderr)]:

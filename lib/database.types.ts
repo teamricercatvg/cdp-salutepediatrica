@@ -1,0 +1,569 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  public: {
+    Tables: {
+      applications: {
+        Row: {
+          edition: string
+          id: string
+          person: string
+        }
+        Insert: {
+          edition: string
+          id?: string
+          person: string
+        }
+        Update: {
+          edition?: string
+          id?: string
+          person?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_edition_fkey"
+            columns: ["edition"]
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "applications_person_fkey"
+            columns: ["person"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_events: {
+        Row: {
+          actor: string | null
+          entity: string
+          id: number
+          occurred_at: string
+          operation: string
+          record_key: Json
+        }
+        Insert: {
+          actor?: string | null
+          entity: string
+          id?: never
+          occurred_at?: string
+          operation: string
+          record_key: Json
+        }
+        Update: {
+          actor?: string | null
+          entity?: string
+          id?: never
+          occurred_at?: string
+          operation?: string
+          record_key?: Json
+        }
+        Relationships: []
+      }
+      courses: {
+        Row: {
+          code: string
+          id: string
+        }
+        Insert: {
+          code: string
+          id?: string
+        }
+        Update: {
+          code?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      documents: {
+        Row: {
+          application: string | null
+          created_at: string
+          id: string
+          module: string | null
+          published: boolean
+          status: string
+          uploader: string
+        }
+        Insert: {
+          application?: string | null
+          created_at?: string
+          id?: string
+          module?: string | null
+          published?: boolean
+          status?: string
+          uploader?: string
+        }
+        Update: {
+          application?: string | null
+          created_at?: string
+          id?: string
+          module?: string | null
+          published?: boolean
+          status?: string
+          uploader?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_application_fkey"
+            columns: ["application"]
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_module_fkey"
+            columns: ["module"]
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_uploader_fkey"
+            columns: ["uploader"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      editions: {
+        Row: {
+          code: string
+          course: string
+          id: string
+        }
+        Insert: {
+          code: string
+          course: string
+          id?: string
+        }
+        Update: {
+          code?: string
+          course?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "editions_course_fkey"
+            columns: ["course"]
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      enrolments: {
+        Row: {
+          edition: string
+          id: string
+          person: string
+        }
+        Insert: {
+          edition: string
+          id?: string
+          person: string
+        }
+        Update: {
+          edition?: string
+          id?: string
+          person?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "enrolments_edition_fkey"
+            columns: ["edition"]
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrolments_person_fkey"
+            columns: ["person"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fees: {
+        Row: {
+          amount: number
+          currency: string
+          enrolment: string
+          id: string
+        }
+        Insert: {
+          amount: number
+          currency: string
+          enrolment: string
+          id?: string
+        }
+        Update: {
+          amount?: number
+          currency?: string
+          enrolment?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fees_enrolment_fkey"
+            columns: ["enrolment"]
+            referencedRelation: "enrolments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      learning_records: {
+        Row: {
+          edition: string
+          enrolment: string
+          feedback: string
+          id: string
+          language: Database["public"]["Enums"]["cdp_language"]
+          module: string
+          published: boolean
+        }
+        Insert: {
+          edition: string
+          enrolment: string
+          feedback: string
+          id?: string
+          language: Database["public"]["Enums"]["cdp_language"]
+          module: string
+          published?: boolean
+        }
+        Update: {
+          edition?: string
+          enrolment?: string
+          feedback?: string
+          id?: string
+          language?: Database["public"]["Enums"]["cdp_language"]
+          module?: string
+          published?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "learning_records_enrolment_edition_fkey"
+            columns: ["enrolment", "edition"]
+            referencedRelation: "enrolments"
+            referencedColumns: ["id", "edition"]
+          },
+          {
+            foreignKeyName: "learning_records_module_edition_fkey"
+            columns: ["module", "edition"]
+            referencedRelation: "modules"
+            referencedColumns: ["id", "edition"]
+          },
+        ]
+      }
+      module_titles: {
+        Row: {
+          language: Database["public"]["Enums"]["cdp_language"]
+          module: string
+          title: string
+        }
+        Insert: {
+          language: Database["public"]["Enums"]["cdp_language"]
+          module: string
+          title: string
+        }
+        Update: {
+          language?: Database["public"]["Enums"]["cdp_language"]
+          module?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "module_titles_module_fkey"
+            columns: ["module"]
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      modules: {
+        Row: {
+          code: string
+          edition: string
+          id: string
+        }
+        Insert: {
+          code: string
+          edition: string
+          id?: string
+        }
+        Update: {
+          code?: string
+          edition?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modules_edition_fkey"
+            columns: ["edition"]
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          display_name: string
+          id: string
+          language: Database["public"]["Enums"]["cdp_language"]
+        }
+        Insert: {
+          display_name: string
+          id: string
+          language?: Database["public"]["Enums"]["cdp_language"]
+        }
+        Update: {
+          display_name?: string
+          id?: string
+          language?: Database["public"]["Enums"]["cdp_language"]
+        }
+        Relationships: []
+      }
+      staff_roles: {
+        Row: {
+          family: string | null
+          person: string
+          role: Database["public"]["Enums"]["cdp_role"]
+        }
+        Insert: {
+          family?: string | null
+          person: string
+          role: Database["public"]["Enums"]["cdp_role"]
+        }
+        Update: {
+          family?: string | null
+          person?: string
+          role?: Database["public"]["Enums"]["cdp_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_roles_person_fkey"
+            columns: ["person"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teaching: {
+        Row: {
+          module: string
+          person: string
+          role: Database["public"]["Enums"]["cdp_role"] | null
+          validity: unknown
+        }
+        Insert: {
+          module: string
+          person: string
+          role?: Database["public"]["Enums"]["cdp_role"] | null
+          validity: unknown
+        }
+        Update: {
+          module?: string
+          person?: string
+          role?: Database["public"]["Enums"]["cdp_role"] | null
+          validity?: unknown
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teaching_module_fkey"
+            columns: ["module"]
+            referencedRelation: "modules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teaching_person_role_fkey"
+            columns: ["person", "role"]
+            referencedRelation: "staff_roles"
+            referencedColumns: ["person", "role"]
+          },
+        ]
+      }
+      tutoring: {
+        Row: {
+          enrolment: string
+          person: string
+          principal: boolean
+          role: Database["public"]["Enums"]["cdp_role"] | null
+          validity: unknown
+        }
+        Insert: {
+          enrolment: string
+          person: string
+          principal?: boolean
+          role?: Database["public"]["Enums"]["cdp_role"] | null
+          validity: unknown
+        }
+        Update: {
+          enrolment?: string
+          person?: string
+          principal?: boolean
+          role?: Database["public"]["Enums"]["cdp_role"] | null
+          validity?: unknown
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tutoring_enrolment_fkey"
+            columns: ["enrolment"]
+            referencedRelation: "enrolments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tutoring_person_role_fkey"
+            columns: ["person", "role"]
+            referencedRelation: "staff_roles"
+            referencedColumns: ["person", "role"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      set_my_language: {
+        Args: { value: Database["public"]["Enums"]["cdp_language"] }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      cdp_language: "it" | "en" | "es"
+      cdp_role: "student" | "teacher" | "tutor" | "manager" | "admin"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      cdp_language: ["it", "en", "es"],
+      cdp_role: ["student", "teacher", "tutor", "manager", "admin"],
+    },
+  },
+} as const

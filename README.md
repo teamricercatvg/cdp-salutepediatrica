@@ -2,7 +2,7 @@
 
 Pagina provvisoria dei corsi di perfezionamento sulla salute pediatrica globale
 dell’Università degli Studi di Roma Tor Vergata, per medici e infermieri.
-Le specifiche M0 e la base tecnica M1 sono disponibili. Per configurare sviluppo e preview, eseguire i test e recuperare un backup, consultare la [guida M1](docs/m1/OPERATIVITA.md).
+Lo sviluppo avviene su main, direttamente sul backend di produzione. Consultare la [guida M2](docs/m2/SCHEMA_E_FILE.md) per schema, migrazioni e file e la [guida M1](docs/m1/OPERATIVITA.md) per backup e ripristino.
 
 Sito pubblico: https://www.salutepediatricaglobale.it
 
@@ -10,7 +10,7 @@ Sito pubblico: https://www.salutepediatricaglobale.it
 
 ```bash
 npm ci
-# Configurare le cinque variabili di collaudo come descritto nella guida M1.
+# Configurare localmente le cinque variabili Supabase del progetto CDP.
 npm run dev
 ```
 
