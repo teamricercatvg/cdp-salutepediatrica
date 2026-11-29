@@ -17,3 +17,5 @@ python3 scripts/m3/bootstrap.py EMAIL 'Nome Cognome' admin
 ```
 
 Per un admin che ha perso la password usare il recupero dalla casella istituzionale autorizzata. Se anche la casella è irrecuperabile, il responsabile verifica l’identità del sostituto, quindi l’operatore autorizzato invia un invito admin con il bootstrap. Dopo l’attivazione, il nuovo admin revoca il precedente dal pannello. Il contatore transazionale M2 impedisce la revoca dell’ultimo admin. Conservare l’accesso SSH di emergenza separatamente dagli accessi applicativi.
+
+Se la procedura iniziale si interrompe prima della creazione dell’identità Auth, verificare il registro e il database Auth. Dopo un minuto si può ripetere lo stesso comando con `--retry-unsent`. L’opzione richiede la stessa email, nome, lingua e ruolo e verifica che Auth non abbia già creato l’identità.
