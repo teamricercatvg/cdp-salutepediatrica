@@ -1,3 +1,4 @@
+import Link from 'next/link';
 function Globe() {
   return (
     <svg className="globe" viewBox="0 0 520 520" fill="none" aria-hidden="true">
@@ -23,7 +24,7 @@ export default function Home() {
     <div className="site-shell">
       <header className="site-header">
         <div className="university"><span className="university-name">TOR VERGATA</span><span className="university-detail">Università degli Studi di Roma</span></div>
-        <span className="header-label">Formazione post-laurea</span>
+        <Link className="header-label" href="/login">Area riservata · Accedi</Link>
       </header>
       <main>
         <section className="hero" aria-labelledby="page-title">

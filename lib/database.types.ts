@@ -427,9 +427,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      manage_staff: {
+        Args: {
+          address: string
+          label?: string
+          locale?: Database["public"]["Enums"]["cdp_language"]
+          operation: string
+          wanted?: Database["public"]["Enums"]["cdp_role"][]
+        }
+        Returns: undefined
+      }
       set_my_language: {
         Args: { value: Database["public"]["Enums"]["cdp_language"] }
         Returns: undefined
+      }
+      staff_directory: {
+        Args: never
+        Returns: {
+          display_name: string
+          email: string
+          language: Database["public"]["Enums"]["cdp_language"]
+          person: string
+          roles: Database["public"]["Enums"]["cdp_role"][]
+        }[]
       }
     }
     Enums: {

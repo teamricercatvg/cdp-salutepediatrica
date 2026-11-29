@@ -12,7 +12,7 @@ cinque ruoli distinti (studente, docente, tutor, manager, admin), interfaccia IT
 e soltanto il percorso standard; uditori e singoli insegnamenti sono rinviati.
 Il bando definitivo non è ancora disponibile: distinguere configurazioni preparatorie,
 decisioni progettuali e conferme istituzionali pendenti. M0 è completata sul piano
-documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 introduce schema, autorizzazioni e file privati. [Guida M2](docs/m2/SCHEMA_E_FILE.md). Lavorare su main e direttamente in produzione. Il vecchio stack remoto di collaudo è fermo. M3 è la prossima milestone.
+documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 introduce schema, autorizzazioni e file privati. [Guida M2](docs/m2/SCHEMA_E_FILE.md). Lavorare su main e direttamente in produzione. Il vecchio stack remoto di collaudo è fermo. M3 introduce login, inviti e gestione staff in produzione. [Guida M3](docs/m3/ACCESSI.md). M4 è la prossima milestone.
 
 - Checkout: `/Users/stefanolaptop/Documents/codex_new/cdp-software`.
 - Repository pubblica: `https://github.com/teamricercatvg/cdp-salutepediatrica`, branch `main`.
