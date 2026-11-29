@@ -236,9 +236,35 @@ export function Directory({
 														type="submit"
 														name="operation"
 														value={a}
+														title={a === "resend" ? undefined : actionLabels[a]}
 														aria-label={actionLabels[a] + " · " + values.name}
 													>
-														{actionLabels[a]}
+														{a === "resend" ? (
+															actionLabels[a]
+														) : (
+															<svg
+																aria-hidden="true"
+																focusable="false"
+																width="20"
+																height="20"
+																viewBox="0 0 24 24"
+																fill="none"
+																stroke="currentColor"
+																strokeWidth="1.8"
+																strokeLinecap="round"
+																strokeLinejoin="round"
+																style={{ display: "block" }}
+															>
+																{a === "roles" ? (
+																	<path d="M4 3h13l4 4v14H3V3h1Zm3 0v6h9V3M7 21v-8h10v8" />
+																) : (
+																	<>
+																		<circle cx="12" cy="12" r="9" />
+																		<path d="m6 6 12 12" />
+																	</>
+																)}
+															</svg>
+														)}
 													</button>
 												))}
 											</form>
