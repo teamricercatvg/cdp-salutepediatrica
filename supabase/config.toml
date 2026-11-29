@@ -1,0 +1,19 @@
+project_id = "cdp-m1"
+[api]
+port = 55321
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 15
+[studio]
+enabled = false
+[inbucket]
+enabled = true
+port = 55324
+[auth]
+site_url = "http://127.0.0.1:3000"
+enable_signup = false
+[analytics]
+enabled = false
+[edge_runtime]
+enabled = false

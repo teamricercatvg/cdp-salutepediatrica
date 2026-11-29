@@ -2,7 +2,7 @@
 
 Pagina provvisoria dei corsi di perfezionamento sulla salute pediatrica globale
 dell’Università degli Studi di Roma Tor Vergata, per medici e infermieri.
-Il gestionale completo sarà definito in una successiva sessione.
+Le specifiche M0 e la base tecnica M1 sono disponibili. Per configurare sviluppo e preview, eseguire i test e recuperare un backup, consultare la [guida M1](docs/m1/OPERATIVITA.md).
 
 Sito pubblico: https://www.salutepediatricaglobale.it
 
@@ -10,6 +10,7 @@ Sito pubblico: https://www.salutepediatricaglobale.it
 
 ```bash
 npm ci
+# Configurare le cinque variabili di collaudo come descritto nella guida M1.
 npm run dev
 ```
 

@@ -12,7 +12,7 @@ cinque ruoli distinti (studente, docente, tutor, manager, admin), interfaccia IT
 e soltanto il percorso standard; uditori e singoli insegnamenti sono rinviati.
 Il bando definitivo non è ancora disponibile: distinguere configurazioni preparatorie,
 decisioni progettuali e conferme istituzionali pendenti. M0 è completata sul piano
-documentale; M1 e successive non sono state avviate.
+documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 è la prossima milestone.
 
 - Checkout: `/Users/stefanolaptop/Documents/codex_new/cdp-software`.
 - Repository pubblica: `https://github.com/teamricercatvg/cdp-salutepediatrica`, branch `main`.
@@ -108,5 +108,5 @@ i componenti interessati dalle modifiche della sessione corrente.
 - Firewall pubblico limitato a SSH e HTTP/HTTPS; porte amministrative e database non esposte direttamente.
 - Backup: `scripts/backup-server.sh`, installato sul server come `/usr/local/sbin/cdp-backup`; timer `cdp-backup.timer` ogni giorno alle 02:30 Europe/Rome, retention 14 giorni.
 - Il backup comprende cluster PostgreSQL fisico con WAL, dump logici, database Coolify, configurazione e Storage. Il ripristino fisico è stato verificato in un container isolato; consultare `INFRASTRUCTURE.md` prima di un recupero. Mai usare il database attivo per prove di ripristino.
-- Una copia iniziale è sul Mac; **i backup automatici fuori server devono ancora essere configurati** prima di raccogliere dati reali.
-- SMTP e mittente restano da configurare; flussi, ruoli e funzioni sono descritti nelle consegne M0, mentre schema SQL e implementazione appartengono alle milestone successive. Consultare il registro M0 per le conferme ancora necessarie. Non creare account studenti o dati di produzione per test.
+- M1 ha attivato la copia cifrata su Hetzner con una sola versione e verificato il recupero di database e Storage. Vedere la guida M1 per chiave e procedure.
+- Mailpit intercetta la posta di collaudo e un canale SMTP dedicato agli avvisi presidia i backup. Il mittente delle future comunicazioni agli studenti resta da configurare; flussi, ruoli e funzioni sono descritti nelle consegne M0, mentre schema SQL e implementazione appartengono alle milestone successive. Consultare il registro M0 per le conferme ancora necessarie. Non creare account studenti o dati di produzione per test.

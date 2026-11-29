@@ -1,6 +1,6 @@
 # Piano di lavoro — Gestionale dei corsi di perfezionamento
 
-Data: 22 settembre 2026. Stato: M0 completata come specifica preparatoria; M1 e successive da avviare. Nessuna implementazione applicativa avviata. Consegne e decisioni: [Specifiche M0](docs/m0/SPECIFICHE_FUNZIONALI.md).
+Data: 22 settembre 2026. Stato: M0 completata come specifica preparatoria; M1 implementata e verificata in collaudo il 29 novembre 2026. M2 e successive da avviare. [Ambienti e procedure M1](docs/m1/OPERATIVITA.md). Consegne e decisioni: [Specifiche M0](docs/m0/SPECIFICHE_FUNZIONALI.md).
 
 ## 1. Istruzioni generali per tutte le fasi di sviluppo
 

@@ -1,0 +1,17 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(3);
+create temp table m1_fixtures (email text primary key);
+insert into m1_fixtures values ('studente@example.invalid'), ('tutor@example.invalid');
+alter table m1_fixtures enable row level security;
+grant select on m1_fixtures to anon, authenticated;
+select is((select count(*) from m1_fixtures), 2::bigint, 'Due identità sintetiche');
+set local role anon;
+select is((select count(*) from m1_fixtures), 0::bigint, 'Anonimo senza accesso');
+reset role;
+set local role authenticated;
+select is((select count(*) from m1_fixtures), 0::bigint, 'Identità priva di policy senza accesso');
+reset role;
+select * from finish();
+rollback;

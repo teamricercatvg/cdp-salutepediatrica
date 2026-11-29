@@ -35,7 +35,7 @@
 - Backup giornaliero con `cdp-backup.timer` alle 02:30 Europe/Rome, retention 14 giorni sul server. Script `/usr/local/sbin/cdp-backup`, sorgente `scripts/backup-server.sh`.
 - Backup verificato: `/var/backups/cdp-salutepediatrica/20260905T133512Z`, include dump logici, archivio fisico del cluster PostgreSQL con WAL, database Coolify, configurazione e MinIO Storage.
 - Archivio fisico verificato con `pg_verifybackup`, poi avviato con la stessa immagine PostgreSQL in container isolato senza rete. Query su `postgres`, `auth.users` e `storage.buckets` riuscite; ambiente di prova rimosso.
-- Copia iniziale sul Mac in `/Users/stefanolaptop/.config/cdp-infra/backups/20260905T133512Z`, checksum verificati. Le copie fuori server NON sono ancora automatiche; scegliere una destinazione esterna prima di raccogliere dati reali.
+- Copia iniziale sul Mac in `/Users/stefanolaptop/.config/cdp-infra/backups/20260905T133512Z`, checksum verificati. Da M1 è attiva anche la copia automatica cifrata su Hetzner. Destinazione, retention, ripristino e avvisi sono descritti nella [guida M1](docs/m1/OPERATIVITA.md).
 - Credenziali amministrative e configurazione CLI private in `/Users/stefanolaptop/.config/cdp-infra/`, fuori repository. Token API Coolify valido 90 giorni dalla creazione.
 - Invio email/SMTP del gestionale da configurare quando saranno definiti flussi e mittente. Nessun dato studente presente.
 

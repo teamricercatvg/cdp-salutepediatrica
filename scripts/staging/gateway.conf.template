@@ -1,0 +1,28 @@
+resolver 127.0.0.11 valid=10s ipv6=off;
+upstream cdp_storage { zone cdp_storage 64k; server storage:5000 resolve; }
+upstream cdp_rest { zone cdp_rest 64k; server rest:3000 resolve; }
+upstream cdp_auth { zone cdp_auth 64k; server auth:9999 resolve; }
+map_hash_bucket_size 512;
+map $http_apikey $allowed {
+  default 0;
+  "${ANON_KEY}" 1;
+  "${SERVICE_ROLE_KEY}" 1;
+}
+server {
+  listen 8000;
+  access_log off;
+  proxy_hide_header Access-Control-Allow-Origin;
+  proxy_hide_header Access-Control-Allow-Headers;
+  proxy_hide_header Access-Control-Allow-Methods;
+  add_header Access-Control-Allow-Origin "*" always;
+  add_header Access-Control-Allow-Headers "authorization, apikey, content-type, x-client-info, prefer, range, x-upsert" always;
+  add_header Access-Control-Allow-Methods "GET, HEAD, POST, PATCH, PUT, DELETE, OPTIONS" always;
+  if ($request_method = OPTIONS) { return 204; }
+  client_max_body_size 20m;
+  # Auth callback links carry their own verification token.
+  location = /auth/v1/verify { proxy_pass http://cdp_auth/verify; }
+  location /auth/v1/ { if ($allowed = 0) { return 401; } proxy_pass http://cdp_auth/; }
+  location /rest/v1/ { if ($allowed = 0) { return 401; } proxy_pass http://cdp_rest/; }
+  location /storage/v1/ { if ($allowed = 0) { return 401; } proxy_pass http://cdp_storage/; }
+  location / { return 404; }
+}
