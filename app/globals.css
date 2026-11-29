@@ -12,3 +12,16 @@
 .account button{align-self:end;background:var(--ink);color:white;cursor:pointer}
 .account h2{font:normal 1.6rem Georgia,serif}
 .account small{flex-basis:100%}
+
+.staff-area{width:min(calc(100% - 3rem),88rem)}
+.staff-area .invite-row{display:grid;grid-template-columns:1.2fr 1.4fr .8fr 1fr auto;align-items:end}
+.invite-row input,.invite-row select,.invite-row label{min-width:0;width:100%}
+.directory-scroll{overflow-x:auto}
+.directory{width:100%;border-collapse:collapse;font-size:.9rem;white-space:nowrap;text-align:left}
+.directory th,.directory td{padding:.8rem .65rem;border-bottom:1px solid var(--line)}
+.directory thead{background:var(--green)}
+.directory thead input{width:100%;min-width:5rem;padding:.45rem}
+.directory .sort{display:block;background:transparent;color:var(--ink);border:0;padding:0 0 .65rem;font-weight:bold}
+.directory form{margin:0;gap:.4rem;flex-wrap:nowrap}
+.directory select,.directory form button{padding:.48rem}
+@media(max-width:750px){.staff-area .invite-row{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-area{width:calc(100% - 2rem)}}

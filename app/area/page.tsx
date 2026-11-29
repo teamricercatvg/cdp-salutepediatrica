@@ -4,14 +4,7 @@ import { backend, session } from "../../lib/access";
 import { languages, locale } from "../../lib/access-copy";
 import { logout } from "../login/actions";
 import { manage } from "./actions";
-type Role = "teacher" | "tutor" | "admin" | "manager" | "student";
-type Entry = {
-	email: string;
-	display_name: string;
-	roles: Role[];
-	language: string;
-	person: string | null;
-};
+import { Directory, type Entry, type Role } from "./directory";
 export default async function Area({
 	searchParams,
 }: {
@@ -66,7 +59,7 @@ export default async function Area({
 		? await candidates.json()
 		: [];
 	return (
-		<main lang={lang} className="account">
+		<main lang={lang} className={staff ? "account staff-area" : "account"}>
 			<Link href="/">Tor Vergata · Salute Pediatrica Globale</Link>
 			<nav>
 				{Object.keys(languages).map((l) => (
@@ -98,7 +91,7 @@ export default async function Area({
 					)}
 					<section>
 						<h2>{t.invite}</h2>
-						<form action={manage}>
+						<form className="invite-row" action={manage}>
 							{language}
 							<label>
 								{t.name}
@@ -125,51 +118,12 @@ export default async function Area({
 							</button>
 						</form>
 					</section>
-					{entries.map((e) => (
-						<section key={e.email}>
-							<h2>{e.display_name}</h2>
-							<p>
-								{e.email} · {e.roles.map((r) => t[r]).join(", ")} ·{" "}
-								{e.roles.length ? (e.person ? t.active : t.pending) : t.revoked}
-							</p>
-							{e.email !== user.email &&
-								(admin || !e.roles.includes("admin")) && (
-									<form action={manage}>
-										{language}
-										<input type="hidden" name="email" value={e.email} />
-										<input type="hidden" name="language" value={e.language} />
-										{e.person && (
-											<>
-												<label>
-													{t.role}
-													<select
-														name="role"
-														defaultValue={
-															e.roles.length === 2 ? "both" : e.roles[0]
-														}
-													>
-														{options}
-													</select>
-												</label>
-												<button type="submit" name="operation" value="roles">
-													{t.update}
-												</button>
-											</>
-										)}
-										{!e.person && e.roles.length > 0 && (
-											<button type="submit" name="operation" value="resend">
-												{t.resend}
-											</button>
-										)}
-										{e.roles.length > 0 && (
-											<button type="submit" name="operation" value="revoke">
-												{t.revoke}
-											</button>
-										)}
-									</form>
-								)}
-						</section>
-					))}
+					<Directory
+						entries={entries}
+						lang={lang}
+						admin={admin}
+						email={user.email}
+					/>
 				</>
 			)}
 		</main>
