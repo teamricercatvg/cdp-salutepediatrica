@@ -1,3 +1,6 @@
+import { windows, signup, closed } from "@/lib/admissions/server";
+import { dateTime } from "@/lib/admissions/form";
+import { cookies } from "next/headers";
 import { Intro, NextStep, Site, Trail } from "@/app/_components/site";
 import {
 	type CourseRoute,
@@ -31,6 +34,8 @@ export async function generateMetadata({ params }: CourseRoute) {
 export default async function Call({ params }: CourseRoute) {
 	const lang = await language(),
 		c = findCourse((await params).corso);
+	const call = (await windows()).find((w) => w.slug === c.slug);
+	const logged = (await cookies()).has("cdp_session");
 	return (
 		<Site path={admissionPath(c)} lang={lang}>
 			<Trail
@@ -46,15 +51,65 @@ export default async function Call({ params }: CourseRoute) {
 			</Intro>
 			<div className="wrap content stack">
 				<h2>{labels.apply[lang]}</h2>
-				<p className="lead">
-					{
-						tr(
-							"Il bando di Ateneo 2026/27 è pubblicato. Per questo corso attendiamo la conferma delle date e delle modalità di candidatura. Al momento non puoi inviare la domanda da questo sito.",
-							"The university has published the 2026/27 call. Application dates and instructions for this course are awaiting confirmation. You cannot currently apply through this site.",
-							"La Universidad ha publicado la convocatoria 2026/27. Las fechas y el procedimiento para este curso están pendientes de confirmación. Por ahora no se pueden enviar solicitudes desde este sitio.",
-						)[lang]
-					}
-				</p>
+				{call ? (
+					<div className="stack">
+						<p className="lead">
+							{call.active
+								? tr(
+										"Candidature aperte",
+										"Applications open",
+										"Solicitudes abiertas",
+									)[lang]
+								: closed[lang]}{" "}
+							· {call.version}
+						</p>
+						<p>
+							{dateTime(call.opens_at, lang)} – {dateTime(call.closes_at, lang)}{" "}
+							({tr("ora di Roma", "Rome time", "hora de Roma")[lang]})
+						</p>
+						{call.active && (
+							<>
+								<p>
+									{
+										tr(
+											"Verifica l’email, compila la domanda e allega il CV in PDF. Puoi salvare e riprendere la bozza prima dell’invio definitivo.",
+											"Verify your email, complete the form and attach your CV as a PDF. You can save and resume your draft before submitting.",
+											"Verifica tu correo, completa la solicitud y adjunta tu CV en PDF. Puedes guardar y retomar el borrador antes del envío definitivo.",
+										)[lang]
+									}
+								</p>
+								<div className="actions">
+									<a
+										className="btn primary"
+										href={
+											logged
+												? url("/area/candidatura/" + c.slug, lang)
+												: "/login?mode=register&lang=" + lang
+										}
+									>
+										{logged
+											? tr(
+													"Vai alla domanda",
+													"Open application",
+													"Abrir solicitud",
+												)[lang]
+											: signup[lang]}
+									</a>
+								</div>
+							</>
+						)}
+					</div>
+				) : (
+					<p className="lead">
+						{
+							tr(
+								"Il bando di Ateneo 2026/27 è pubblicato. Per questo corso attendiamo la conferma delle date e delle modalità di candidatura. Al momento non puoi inviare la domanda da questo sito.",
+								"The university has published the 2026/27 call. Application dates and instructions for this course are awaiting confirmation. You cannot currently apply through this site.",
+								"La Universidad ha publicado la convocatoria 2026/27. Las fechas y el procedimiento para este curso están pendientes de confirmación. Por ahora no se pueden enviar solicitudes desde este sitio.",
+							)[lang]
+						}
+					</p>
+				)}
 				<p>
 					{
 						tr(

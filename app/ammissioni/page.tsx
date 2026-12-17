@@ -1,3 +1,4 @@
+import { windows, openMessage, closed } from "@/lib/admissions/server";
 import { Intro, NextStep, Site } from "@/app/_components/site";
 import { courses, admissionPath } from "@/lib/courses";
 import {
@@ -17,10 +18,19 @@ export function generateMetadata() {
 
 export default async function Admissions() {
 	const lang = await language();
+	const calls = await windows();
 	return (
 		<Site path={path} lang={lang}>
 			<Intro title={nav[path][lang]}>
-				<p className="lead">{labels.status[lang]}</p>
+				<p className="lead">
+					{
+						(calls.some((c) => c.active)
+							? openMessage
+							: calls.length
+								? closed
+								: labels.status)[lang]
+					}
+				</p>
 			</Intro>
 			<div className="wrap content cards">
 				{courses.map((c) => (

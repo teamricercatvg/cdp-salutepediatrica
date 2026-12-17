@@ -21,6 +21,24 @@ export default async function Info() {
 							)[lang]
 						}
 					</p>
+					<p>
+						{
+							tr(
+								"Quando le candidature sono aperte, il sito verifica l’email, salva la bozza e conserva la domanda inviata con il CV. Manager e amministratori possono consultare le domande inviate. Per il login Google dei candidati Gmail il sito verifica l’indirizzo e associa l’identificativo Google al profilo. Il cookie tecnico cdp_google è valido per cinque minuti. L’accesso non richiede la lettura della posta.",
+								"When applications are open, the site verifies your email, saves your draft and stores your submitted application and CV. Managers and administrators can review submitted applications. For applicants signing in with Gmail, the site verifies the address and links the Google identifier to the profile. The cdp_google cookie lasts five minutes. Sign-in requires no access to your inbox.",
+								"Cuando se abren las solicitudes, el sitio verifica el correo, guarda el borrador y conserva la solicitud enviada y el CV. Los gestores y administradores pueden consultar las solicitudes enviadas. Para los solicitantes que acceden con Gmail, se verifica la dirección y se vincula el identificador de Google al perfil. La cookie cdp_google dura cinco minutos. No se requiere acceso al buzón.",
+							)[lang]
+						}
+					</p>
+					<a className="text-link" href="https://utov.it/s/privacy">
+						{
+							tr(
+								"Informativa di Ateneo",
+								"University privacy notice",
+								"Información de privacidad de la Universidad",
+							)[lang]
+						}
+					</a>
 					<div className="actions">
 						<a className="btn" href={url("/contatti", lang)}>
 							{

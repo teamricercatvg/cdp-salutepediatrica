@@ -536,7 +536,7 @@ Aggiornare questa tabella dopo ogni milestone; mantenere un registro separato de
 | M2 — Dati e autorizzazioni | Implementata in produzione | 29 novembre 2026 | [Schema, policy e file](docs/m2/SCHEMA_E_FILE.md) |
 | M3 — Accessi e ruoli | Da avviare | — | — |
 | M4 — Corsi e moduli | In corso, primo incremento pubblico | [Sito e componenti](docs/m4/SITO_E_COMPONENTI.md). Prove con candidato e staff da svolgere | Sito informativo e grafica accessi, 17 dicembre 2026. Candidature non attivate |
-| M5 — Ammissioni | Da avviare | — | — |
+| M5 — Ammissioni | Implementata il 17 dicembre 2026. Finestre chiuse | [Flusso v3, area personale, segreteria, Google e verifiche](docs/m5/AMMISSIONI.md) | Conferme A01/A09, prova guidata e controllo di posta e accesso Google reali prima della raccolta |
 | M6 — Selezione e iscrizioni | Da avviare | — | — |
 | M7 — Logistica ed economia | Da avviare | — | — |
 | M8 — Presenze e diario | Da avviare | — | — |

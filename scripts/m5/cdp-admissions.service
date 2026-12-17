@@ -1,0 +1,13 @@
+[Unit]
+Description=CDP admission receipts and updates
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/cdp-m5/notify.py
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+Environment=DOCKER_CONFIG=/run/cdp-admissions
+RuntimeDirectory=cdp-admissions

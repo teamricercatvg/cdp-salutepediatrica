@@ -1,0 +1,72 @@
+"""Transactional notifications for the CDP admissions inbox. Runs only on Netcup."""
+from email.message import EmailMessage
+import json
+import smtplib
+import ssl
+import subprocess
+
+DB = "supabase-db-nbjf4rky9szio1wij3hlyphb"
+SENDER = "info@salutepediatricaglobale.it"
+SITE = "https://www.salutepediatricaglobale.it/area"
+MESSAGES = {
+    "it": ("Candidatura ricevuta", "Aggiornamento sulla candidatura",
+           "Puoi consultare la domanda e gli aggiornamenti nella tua area personale."),
+    "en": ("Application received", "Application update",
+           "Sign in to your account to view your application and updates."),
+    "es": ("Solicitud recibida", "Actualización de tu solicitud",
+           "Consulta tu solicitud y las novedades en tu área personal."),
+}
+
+CLAIM = """
+with job as (
+ select event from cdp_private.admission_outbox
+ where sent is null and due<=now() order by due,event limit 1 for update skip locked
+), claimed as (
+ update cdp_private.admission_outbox o set attempts=attempts+1,
+ due=now()+make_interval(mins=>least(720,5*(1<<least(8,attempts))))
+ from job where job.event=o.event returning o.event
+)
+select json_build_object('event',h.id,'state',h.state,'application',a.id,'email',a.email,'lang',p.language)
+from claimed c join public.admission_history h on h.id=c.event join public.applications a on a.id=h.application
+join public.profiles p on p.id=a.person;
+"""
+
+def sql(statement):
+    return subprocess.run(["docker", "exec", "-i", DB, "psql", "-XAtq", "-v", "ON_ERROR_STOP=1",
+                           "-U", "postgres", "-d", "postgres"], input=statement,
+                          capture_output=True, check=True, text=True, timeout=30).stdout.strip()
+
+def message(job):
+    language = job["lang"]
+    received, update, instructions = MESSAGES[language]
+    mail = EmailMessage()
+    mail["Subject"] = "CDP · " + (received if job["state"] == "submitted" else update)
+    mail["Message-ID"] = f'<admission-{job["event"]}@salutepediatricaglobale.it>'
+    mail["From"] = "Salute Pediatrica Globale <" + SENDER + ">"
+    mail["To"] = job["email"]
+    mail.set_content(f'{instructions}\n{SITE}?lang={language}\n\nID {job["application"]}\n')
+    return mail
+
+def deliver(mail):
+    with smtplib.SMTP("smtp-relay.gmail.com", 587, local_hostname="salutepediatricaglobale.it", timeout=20) as client:
+        client.starttls(context=ssl.create_default_context())
+        client.send_message(mail)
+
+def run():
+    failed = 0
+    for _ in range(50):
+        raw = sql(CLAIM)
+        if not raw:
+            break
+        job = json.loads(raw)
+        try:
+            deliver(message(job))
+        except (OSError, ValueError, smtplib.SMTPException):
+            failed += 1
+            continue
+        sql(f"update cdp_private.admission_outbox set sent=now() where event={int(job['event'])};")
+    if failed:
+        raise SystemExit(f"{failed} notifications pending retry")
+
+if __name__ == "__main__":
+    run()

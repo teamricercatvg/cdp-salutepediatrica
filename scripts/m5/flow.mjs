@@ -1,0 +1,295 @@
+// Run only on a disposable local Supabase with next start on port 3305.
+import { chromium, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+const api = "http://127.0.0.1:55321";
+const base = "http://127.0.0.1:3305";
+const mail = "http://127.0.0.1:55324/api/v1";
+assert.equal(process.env.SUPABASE_URL, api);
+assert.equal(process.env.PGHOST, "127.0.0.1");
+assert.equal(process.env.PGPORT, "55322");
+const sql = (statement) =>
+	execFileSync("psql", ["-XAt", "-v", "ON_ERROR_STOP=1", "-c", statement], {
+		encoding: "utf8",
+	}).trim();
+const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const admin = (path, body, headers = {}) =>
+	fetch(api + path, {
+		method: body ? "POST" : "GET",
+		headers: {
+			apikey: service,
+			authorization: "Bearer " + service,
+			"content-type": "application/json",
+			...headers,
+		},
+		body: body instanceof Buffer ? body : JSON.stringify(body),
+	});
+const browser = await chromium.launch({
+	channel: process.env.PLAYWRIGHT_CHANNEL,
+});
+const name = "m5-" + randomUUID().slice(0, 8),
+	password = randomUUID(),
+	email = name + "@example.invalid";
+const mobile = process.argv.includes("--mobile"),
+	slug = mobile ? "infermieri" : "medici";
+const page = await browser.newPage({
+	baseURL: base,
+	viewport: mobile ? { width: 390, height: 844 } : { width: 1380, height: 940 },
+});
+page.setDefaultTimeout(7500);
+const btn = (s) => page.getByRole("button", { name: s, exact: true });
+const field = (s) => page.locator('[name="' + s + '"]');
+const fill = (s, v) => field(s).fill(v);
+const choose = (s, v) => field(s).selectOption(v);
+const step = async (n) => {
+	await page.locator("aside button").nth(n).click();
+	await expect(page.locator("aside button").nth(n)).toHaveAttribute(
+		"aria-current",
+		"step",
+	);
+};
+const screenshot = async (tag) => {
+	await page.evaluate(() => window.scrollTo(0, 0));
+	await page.screenshot({
+		path: "/tmp/cdp-m5-" + slug + "-" + tag + ".png",
+		fullPage: true,
+	});
+	expect(
+		await page.evaluate(() => document.documentElement.scrollWidth),
+	).toBeLessThanOrEqual(page.viewportSize().width);
+};
+const login = async (address) => {
+	await page.goto("/login?lang=it");
+	await fill("email", address);
+	await fill("password", password);
+	await btn("Accedi").click();
+	await expect(page).toHaveURL(/\/area\?/);
+};
+try {
+	await page.goto("/ammissioni/" + slug + "?lang=it");
+	await page.getByRole("link", { name: "Crea un account" }).click();
+	await fill("firstName", "Sofía María");
+	await fill("lastName", "Esempio");
+	await fill("email", email);
+	await btn("Invia link di verifica").click();
+	await expect(page.getByRole("status")).toContainText("Controlla la posta");
+	const list = await (await fetch(mail + "/messages")).json();
+	const msg = list.messages.find((m) =>
+		m.To.some((to) => to.Address === email),
+	);
+	assert(msg, "verification missing");
+	const html = (await (await fetch(mail + "/message/" + msg.ID)).json()).HTML;
+	const hash = html.match(/[?&]token=([^"&\s]+)/)?.[1];
+	assert(hash, "missing hash");
+	assert.equal(
+		sql(
+			"select count(*) from public.profiles p join auth.users u on u.id=p.id where u.email='" +
+				email +
+				"'",
+		),
+		"0",
+	);
+	await page.goto(
+		"/login?type=invite&lang=it&token=" + encodeURIComponent(hash),
+	);
+	await fill("password", password);
+	await fill("confirm", password);
+	await btn("Scegli la password").click();
+	await expect(page.getByRole("status")).toContainText("Password salvata");
+	await login(email);
+	console.log("Verified, password login passed");
+	await page.locator('a[href*="/area/candidatura/' + slug + '"]').click();
+	await expect(field("firstName")).toHaveValue("Sofía María");
+	await fill("birthCity", "San Salvador");
+	await btn("Salva bozza").click();
+	await expect(page.locator(".m5-controls")).toContainText("Bozza salvata");
+	await expect(page.locator(".m5-missing")).toContainText("Data di nascita");
+	await fill("birthDate", "1990-04-04");
+	await choose("birthCountry", "SV");
+	await choose("nationalities", "SV");
+	await choose("nationalities", "IT");
+	await choose("residence", "SV");
+	await choose("visa", "unknown");
+	await choose("residence", "IT");
+	await expect(field("visa")).toHaveCount(0);
+	await screenshot("form");
+	await page.getByRole("link", { name: "ES", exact: true }).click();
+	await expect(page.locator("html")).toHaveAttribute("lang", "es");
+	await expect(field("birthDate")).toHaveValue("1990-04-04");
+	await page.reload();
+	await expect(field("birthCity")).toHaveValue("San Salvador");
+	await page.getByRole("link", { name: "EN", exact: true }).click();
+	await expect(page.locator("html")).toHaveAttribute("lang", "en");
+	await step(1);
+	await choose("profession", mobile ? "nurse" : "doctor");
+	await fill("degree", "Licenciatura");
+	await fill("university", "Universidad Ejemplo");
+	await fill("degreeDate", "2019-10-10");
+	await fill("faculty", "Salud");
+	await fill("duration", "5");
+	await choose("unit", "years");
+	await choose("awarded", "abroad");
+	await fill("degreeLanguage", "Español");
+	await fill("transcriptLanguage", "Español");
+	const input = page.locator('input[type="file"]');
+	await input.setInputFiles({
+		name: "bad.txt",
+		mimeType: "text/plain",
+		buffer: Buffer.from("fake"),
+	});
+	await expect(page.locator("main [role=alert]")).toBeVisible();
+	const doc = await browser.newPage();
+	await doc.setContent("<h1>Synthetic CV</h1>");
+	const pdf = await doc.pdf();
+	await doc.close();
+	const file = { name: "CV.pdf", mimeType: "application/pdf", buffer: pdf };
+	await page.route("**/object/upload/sign/**", (r) => r.abort(), { times: 1 });
+	await input.setInputFiles(file);
+	await expect(page.locator("main [role=alert]")).toContainText("interrupted");
+	const uploaded = page.waitForResponse(
+		(r) =>
+			r.request().method() === "PUT" &&
+			r.url().includes("/object/upload/sign/"),
+	);
+	await input.setInputFiles(file);
+	const put = await uploaded;
+	if (!put.ok())
+		console.log("Storage response", put.status(), (await put.json()).message);
+	await expect(btn("Save draft")).toBeEnabled();
+	await expect(page.locator(".m5-field [role=status]")).toContainText(
+		"Checking",
+	);
+	await expect(page.locator("progress")).toHaveCount(0);
+	const query =
+		"select a.cv from applications a join auth.users u on u.id=a.person where u.email='" +
+		email +
+		"'";
+	const cv = sql(query);
+	const raw = await admin("/storage/v1/object/cdp-quarantine/" + cv);
+	assert.equal(raw.status, 200);
+	assert(pdf.equals(Buffer.from(await raw.arrayBuffer())));
+	// The scanner is covered independently. Simulate promotion only in this throwaway instance.
+	const copy = await admin("/storage/v1/object/cdp-documents/" + cv, pdf, {
+		"content-type": "application/pdf",
+	});
+	assert.equal(copy.ok, true);
+	sql("update public.documents set status='available' where id='" + cv + "'");
+	await page.reload();
+	await step(1);
+	await expect(page.locator(".m5-field [role=status]")).toContainText(
+		"CV verified",
+	);
+	console.log("Resume, languages, signed upload retry passed");
+	await step(2);
+	await field("italian").first().check();
+	await field("english").nth(4).check();
+	await step(3);
+	await btn("+ Add entry").nth(3).click();
+	await page.locator(".m5-row input").first().fill("Example Clinic");
+	await fill("motivation", "Motivación con acentos");
+	await step(4);
+	await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
+	for (const box of await page.locator("input[type=checkbox]").all())
+		await box.check();
+	await btn("Save and continue").click();
+	await expect(btn("Confirm and submit")).toBeEnabled();
+	await screenshot("review");
+	await btn("Confirm and submit").click();
+	await btn("Return to review").click();
+	await btn("Confirm and submit").click();
+	await btn("Submit application").click();
+	await expect(page.locator(".m5-receipt")).toBeVisible();
+	await expect(page.locator(".m5-summary")).toContainText(
+		"Motivación con acentos",
+	);
+	await expect(page.locator("main input")).toHaveCount(0);
+	await screenshot("receipt");
+	const url = await page
+		.getByRole("link", { name: "CV.pdf" })
+		.getAttribute("href");
+	const read = await page.request.get(base + url);
+	assert.equal(read.status(), 200);
+	assert(pdf.equals(await read.body()));
+	const id = sql("select id from applications where cv='" + cv + "'");
+	assert.equal(
+		sql(
+			"select count(*) from admission_history where application='" + id + "'",
+		),
+		"1",
+	);
+	await page.goto("/area/domande");
+	await expect(page).toHaveURL(/\/area$/);
+	console.log("Submitted, frozen, CV download passed");
+	const staff = name + "-staff@example.invalid";
+	const response = await admin("/auth/v1/admin/users", {
+		email: staff,
+		password,
+		email_confirm: true,
+	});
+	const person = (await response.json()).id;
+	assert(person);
+	sql(
+		"insert into profiles(id,display_name) values ('" +
+			person +
+			"','Synthetic');insert into staff_roles(person,role) values('" +
+			person +
+			"','manager')",
+	);
+	await login(staff);
+	await page.goto("/area/domande/anteprima?lang=it");
+	await expect(page.locator("main input[type=file]")).toBeDisabled();
+	await expect(page.locator("main form")).toHaveCount(0);
+	await choose("residence", "SV");
+	await expect(field("visa")).toBeVisible();
+	await choose("residence", "IT");
+	await expect(field("visa")).toHaveCount(0);
+	await screenshot("preview");
+	await page.goto("/area/domande?lang=it&search=" + name);
+	await expect(page.locator(".m5-list")).toHaveCount(1);
+	await page.locator(".m5-list").click();
+	await page.locator("main summary").click();
+	await choose("step", "integration");
+	await fill("note", "Contatta la segreteria");
+	await btn("Pubblica e notifica").click();
+	await expect(page.locator(".m5-events")).toContainText(
+		"Contatta la segreteria",
+	);
+	await login(email);
+	await page.locator('a[href*="/area/candidatura/' + slug + '"]').click();
+	await expect(page.locator(".m5-events")).toContainText(
+		"Contatta la segreteria",
+	);
+	console.log(
+		"Staff preview, filters, request and read-only timeline passed",
+		slug,
+	);
+	sql(
+		"insert into enrolments(person,edition) select person,edition from applications where id='" +
+			id +
+			"';insert into staff_roles(person,role) select person,'student' from applications where id='" +
+			id +
+			"'",
+	);
+	await login(email);
+	await expect(page.locator("main")).toContainText("Iscrizione registrata");
+	await page.locator('a[href*="/area/candidatura/' + slug + '"]').click();
+	await expect(page.locator(".m5-events")).toContainText(
+		"Contatta la segreteria",
+	);
+	console.log("Same identity after enrolment passed", slug);
+} catch (e) {
+	console.log(
+		"Page",
+		new URL(page.url()).pathname,
+		(await page.locator("main").innerText()).slice(-430),
+	);
+	console.error(
+		String(e)
+			.replace(/token=[^\s&"]+/g, "[redacted]")
+			.slice(0, 540),
+	);
+	process.exitCode = 1;
+} finally {
+	await browser.close();
+}

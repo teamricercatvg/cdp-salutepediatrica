@@ -1,0 +1,278 @@
+/* M5 · Candidature */
+.m5-missing button {
+	text-align: left;
+	text-decoration: underline;
+	min-height: 36px;
+	color: var(--violet);
+}
+.m5-summary dd,
+.m5-events p {
+	white-space: pre-wrap;
+}
+.m5 {
+	overflow-wrap: anywhere;
+	align-items: stretch;
+}
+.m5 :is(h1, h2, h3, p) {
+	margin: 0;
+}
+.m5 .text-link {
+	justify-self: start;
+	justify-content: flex-start;
+	text-decoration: underline;
+}
+.m5-bar,
+.m5-receipt {
+	background: var(--green);
+	padding: 20px;
+	border-radius: 14px;
+}
+.m5-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+}
+.m5-layout {
+	display: grid;
+	grid-template-columns: minmax(210px, 1fr) minmax(0, 2.4fr);
+	gap: clamp(20px, 4vw, 48px);
+	align-items: start;
+}
+.m5-layout aside {
+	position: sticky;
+	top: 110px;
+}
+.m5-layout aside p {
+	font-size: 0.92rem;
+	margin: 20px 10px;
+}
+.m5-layout ol {
+	list-style: none;
+	padding: 0;
+}
+.m5-layout aside button {
+	display: flex;
+	align-items: center;
+	text-align: left;
+	gap: 10px;
+	padding: 12px 10px;
+	border-radius: 10px;
+	width: 100%;
+	font-weight: 600;
+}
+.m5 button:disabled {
+	opacity: 0.58;
+	cursor: default;
+}
+.m5-layout aside button:hover {
+	background: var(--green);
+}
+.m5-layout aside button[aria-current] {
+	background: var(--lavender);
+	color: var(--violet);
+}
+.m5-layout aside span {
+	display: grid;
+	place-items: center;
+	min-width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: white;
+	border: 1px solid var(--line);
+}
+.m5-layout [aria-current] span {
+	background: var(--violet);
+	color: white;
+}
+.m5 .m5-editor,
+.m5 .m5-fields,
+.m5 .m5-controls {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 24px;
+	min-width: 0;
+}
+.m5 fieldset {
+	border: none;
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+}
+.m5 legend,
+.m5 summary {
+	font-weight: 700;
+	margin-bottom: 12px;
+}
+.m5 summary {
+	cursor: pointer;
+	font-size: 1.12rem;
+}
+.m5 label {
+	display: grid;
+	gap: 8px;
+	font-weight: 700;
+	min-width: 0;
+}
+.m5 small {
+	font-size: 0.94rem;
+	color: var(--muted);
+	font-weight: 400;
+}
+.m5 :is(input, textarea, select) {
+	width: 100%;
+	min-width: 0;
+	background: white;
+	min-height: 48px;
+	color: var(--ink);
+	font:
+		400 1rem / 1.45 "DM Sans Variable",
+		sans-serif;
+	border: 1px solid var(--edge);
+	border-radius: 8px;
+	padding: 10px;
+}
+.m5 textarea {
+	resize: vertical;
+}
+.m5 .m5-check {
+	display: flex;
+	align-items: flex-start;
+	font-weight: 400;
+	padding: 10px 0;
+	gap: 12px;
+	cursor: pointer;
+}
+.m5 .m5-check input {
+	accent-color: var(--violet);
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+	min-height: 20px;
+	margin: 2px 0;
+}
+.m5 .m5-check:has(:checked) {
+	color: var(--violet);
+	font-weight: 600;
+}
+.m5-country,
+.m5-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin-bottom: 12px;
+}
+.m5-row,
+.m5-notice,
+.m5-missing {
+	padding: 20px;
+	border-radius: 12px;
+	background: var(--paper);
+}
+.m5-missing {
+	background: var(--lavender);
+}
+.m5 .m5-controls {
+	gap: 12px;
+	border-top: 1px solid var(--line);
+	padding-top: 18px;
+}
+.m5 [role="alert"] {
+	color: #962424;
+}
+.m5 dialog {
+	max-width: min(500px, 90vw);
+	border: 0;
+	border-radius: 16px;
+	padding: 28px;
+	color: var(--ink);
+}
+.m5 dialog::backdrop {
+	background: #173d3baa;
+}
+.m5-summary section {
+	margin-bottom: 20px;
+	padding: clamp(16px, 3vw, 32px);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: white;
+}
+.m5-summary dl > div {
+	padding: 10px 0;
+}
+.m5-summary dt {
+	font-size: 0.9rem;
+	font-weight: 700;
+	color: var(--muted);
+}
+.m5-events {
+	list-style: none;
+	padding-left: 14px;
+	border-left: 3px solid var(--accent);
+}
+.m5-events li {
+	padding: 8px;
+}
+.m5-search,
+.m5-list {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1.4fr auto;
+	gap: 16px;
+	align-items: end;
+}
+.m5-list {
+	align-items: center;
+	padding: 18px;
+	border-bottom: 1px solid var(--line);
+	background: white;
+}
+.m5-list:hover {
+	background: var(--green);
+}
+@media (max-width: 800px) {
+	.m5-layout,
+	.m5-list,
+	.m5-search,
+	.m5-country,
+	.m5-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.m5-layout aside {
+		position: static;
+	}
+	.m5-layout aside ol {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		font-size: 0.9rem;
+	}
+	.m5-layout aside p {
+		margin: 8px 0;
+	}
+	.m5-layout aside button {
+		padding: 8px 4px;
+		gap: 6px;
+	}
+	.m5 .actions .btn {
+		width: 100%;
+	}
+}
+.m5 .stack:has(> .m5-fields),
+.m5 .m5-fields,
+.m5 details form > label,
+.m5 .m5-summary,
+.m5 .m5-receipt,
+.m5 .m5-events {
+	width: 100%;
+}
+.m5 > .btn {
+	align-self: flex-start;
+}
+.m5 details .cards {
+	margin-top: 20px;
+}
+.m5 .m5-events {
+	margin: 0;
+}
+.m5 .m5-row > label {
+	align-content: start;
+}

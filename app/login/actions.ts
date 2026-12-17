@@ -1,5 +1,7 @@
 "use server";
-import { cookies } from "next/headers";
+import { createHash } from "node:crypto";
+import { setSession } from "@/lib/admissions/session";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { backend, session } from "../../lib/access";
 
@@ -14,6 +16,54 @@ export async function submit(data: FormData) {
 		? value(data, "lang")
 		: "it";
 	const base = "/login?lang=" + lang;
+	if (mode === "register") {
+		const first = value(data, "firstName").trim(),
+			last = value(data, "lastName").trim();
+		if (
+			!first ||
+			!last ||
+			first.length > 100 ||
+			last.length > 100 ||
+			email.length > 254 ||
+			!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)
+		)
+			redirect(base + "&mode=register&status=error");
+		const h = await headers();
+		const network = createHash("sha256")
+			.update(
+				h.get("x-vercel-forwarded-for")?.split(",")[0] ||
+					h.get("x-real-ip") ||
+					"local",
+			)
+			.digest("hex");
+		const reservation = await backend(
+			"/rest/v1/rpc/reserve_candidate",
+			{
+				address: email.toLowerCase(),
+				given_name: first,
+				family_name: last,
+				lang,
+				network,
+			},
+			undefined,
+			true,
+		);
+		const action = reservation.ok ? await reservation.json() : "closed";
+		if (action === "closed") redirect(base + "&status=error");
+		if (action === "invite" || action === "recover") {
+			const mail =
+				action === "invite"
+					? await backend(
+							"/auth/v1/invite",
+							{ email: email.toLowerCase(), data: { language: lang } },
+							undefined,
+							true,
+						)
+					: await backend("/auth/v1/recover", { email });
+			if (!mail.ok) redirect(base + "&mode=register&status=error");
+		}
+		redirect(base + "&status=verify");
+	}
 	if (mode === "recover") {
 		await backend("/auth/v1/recover", { email });
 		redirect(base + "&status=sent");
@@ -55,13 +105,8 @@ export async function submit(data: FormData) {
 	});
 	if (!result.ok) redirect(base + "&status=error");
 	const grant = await result.json();
-	(await cookies()).set("cdp_session", grant.access_token, {
-		httpOnly: true,
-		secure: process.env.NODE_ENV === "production",
-		sameSite: "lax",
-		path: "/",
-		maxAge: grant.expires_in,
-	});
+	if (!grant.user?.email_confirmed_at) redirect(base + "&status=error");
+	await setSession(grant);
 	redirect("/area?lang=" + lang);
 }
 export async function logout() {

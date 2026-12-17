@@ -9,23 +9,124 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      applications: {
+      admission_calls: {
         Row: {
+          closes_at: string | null
           edition: string
-          id: string
-          person: string
+          enabled: boolean
+          opens_at: string | null
+          slug: string
+          version: string | null
         }
         Insert: {
+          closes_at?: string | null
           edition: string
-          id?: string
-          person: string
+          enabled?: boolean
+          opens_at?: string | null
+          slug: string
+          version?: string | null
         }
         Update: {
+          closes_at?: string | null
           edition?: string
-          id?: string
-          person?: string
+          enabled?: boolean
+          opens_at?: string | null
+          slug?: string
+          version?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "admission_calls_edition_fkey"
+            columns: ["edition"]
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admission_history: {
+        Row: {
+          application: string
+          at_time: string
+          id: number
+          message: string
+          state: string
+        }
+        Insert: {
+          application: string
+          at_time?: string
+          id?: never
+          message?: string
+          state: string
+        }
+        Update: {
+          application?: string
+          at_time?: string
+          id?: never
+          message?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admission_history_application_fkey"
+            columns: ["application"]
+            referencedRelation: "applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      applications: {
+        Row: {
+          answers: Json
+          call_version: string | null
+          cv: string | null
+          cv_name: string | null
+          declarations: Json | null
+          edition: string
+          email: string | null
+          id: string
+          person: string
+          revision: number
+          state: string
+          submitted_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          answers?: Json
+          call_version?: string | null
+          cv?: string | null
+          cv_name?: string | null
+          declarations?: Json | null
+          edition: string
+          email?: string | null
+          id?: string
+          person: string
+          revision?: number
+          state?: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          answers?: Json
+          call_version?: string | null
+          cv?: string | null
+          cv_name?: string | null
+          declarations?: Json | null
+          edition?: string
+          email?: string | null
+          id?: string
+          person?: string
+          revision?: number
+          state?: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "applications_cv_fkey"
+            columns: ["cv"]
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "applications_edition_fkey"
             columns: ["edition"]
@@ -427,6 +528,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admission_windows: {
+        Args: never
+        Returns: {
+          active: boolean
+          closes_at: string
+          edition: string
+          opens_at: string
+          slug: string
+          version: string
+        }[]
+      }
+      candidate_identity: {
+        Args: never
+        Returns: {
+          first_name: string
+          last_name: string
+        }[]
+      }
+      configure_admission: {
+        Args: {
+          ends: string
+          label: string
+          publish: boolean
+          starts: string
+          target: string
+        }
+        Returns: undefined
+      }
+      google_candidate: {
+        Args: { address: string; subject: string }
+        Returns: string
+      }
       manage_staff: {
         Args: {
           address: string
@@ -436,6 +569,20 @@ export type Database = {
           wanted?: Database["public"]["Enums"]["cdp_role"][]
         }
         Returns: undefined
+      }
+      record_admission_step: {
+        Args: { expected: number; note: string; step: string; target: string }
+        Returns: undefined
+      }
+      reserve_candidate: {
+        Args: {
+          address: string
+          family_name: string
+          given_name: string
+          lang: Database["public"]["Enums"]["cdp_language"]
+          network: string
+        }
+        Returns: string
       }
       set_my_language: {
         Args: { value: Database["public"]["Enums"]["cdp_language"] }
@@ -450,6 +597,20 @@ export type Database = {
           person: string
           roles: Database["public"]["Enums"]["cdp_role"][]
         }[]
+      }
+      write_admission: {
+        Args: {
+          accepted?: Json
+          actor_id: string
+          expected: number
+          filename?: string
+          locale: Database["public"]["Enums"]["cdp_language"]
+          op: string
+          payload: Json
+          target: string
+          version_seen: string
+        }
+        Returns: Json
       }
     }
     Enums: {

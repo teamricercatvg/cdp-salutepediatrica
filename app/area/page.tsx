@@ -1,3 +1,5 @@
+import { Candidate } from "./candidate";
+import { tr, url } from "@/lib/site";
 import { Site } from "../_components/site";
 import { redirect } from "next/navigation";
 import { backend, session } from "../../lib/access";
@@ -16,7 +18,7 @@ export default async function Area({
 }) {
 	const q = await searchParams,
 		user = await session();
-	if (!user) redirect("/login");
+	if (!user?.verified) redirect("/login");
 	const profile = await backend(
 		"/rest/v1/profiles?select=language&id=eq." + user.id,
 		undefined,
@@ -52,16 +54,6 @@ export default async function Area({
 		</option>
 	));
 	const language = <input type="hidden" name="lang" value={lang} />;
-	const candidates = !user.roles.length
-		? await backend(
-				"/rest/v1/applications?select=id&person=eq." + user.id,
-				undefined,
-				user.token,
-			)
-		: null;
-	const applications: { id: string }[] = candidates?.ok
-		? await candidates.json()
-		: [];
 	return (
 		<Site
 			lang={lang}
@@ -80,18 +72,25 @@ export default async function Area({
 				}
 			>
 				<h1>{staff ? t.users : t.area}</h1>
-				<p>
-					{user.email} ·{" "}
-					{user.roles.map((r) => t[r as Role]).join(", ") || t.denied}
-				</p>
-
-				{applications.length > 0 && (
-					<section>
-						<h2>{t.application}</h2>
-						{applications.map((a) => (
-							<p key={a.id}>{a.id}</p>
-						))}
-					</section>
+				{user.roles.some((r) => r !== "student") ? (
+					<p>
+						{user.email} · {user.roles.map((r) => t[r as Role]).join(", ")}
+					</p>
+				) : (
+					<Candidate user={user} lang={lang} />
+				)}
+				{staff && (
+					<div className="actions">
+						<a className="btn primary" href={url("/area/domande", lang)}>
+							{
+								tr(
+									"Domande di ammissione",
+									"Applications",
+									"Solicitudes de admisión",
+								)[lang]
+							}
+						</a>
+					</div>
 				)}
 				{staff && (
 					<>

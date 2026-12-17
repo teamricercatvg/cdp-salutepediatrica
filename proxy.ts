@@ -34,6 +34,6 @@ export const config = {
 		"/contatti",
 		"/informazioni",
 		"/login",
-		"/area",
+		"/area/:path*",
 	],
 };

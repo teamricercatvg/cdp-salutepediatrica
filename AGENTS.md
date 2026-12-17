@@ -20,6 +20,10 @@ documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo s
 - Le versioni qui riportate sono quelle della configurazione iniziale. `package.json`, `package-lock.json`, gli script e lo stato effettivo dei servizi prevalgono sulle note storiche.
 - Prima di modificare file, controllare `git status` e preservare eventuale lavoro dell’utente. Aggiornare questa guida e la documentazione quando cambia l’architettura.
 
+## M5 · Candidature
+
+Consultare [Ammissioni](docs/m5/AMMISSIONI.md) per il modulo v3, la procedura riservata di apertura, Google Identity Services, il controllo dei CV e le notifiche Netcup. M5 aggiunge due edizioni inizialmente chiuse. La registrazione dei candidati è gestita dal backend. Non abilitare la registrazione pubblica di Supabase. Il relay Google Workspace del dominio è configurato per Auth e per le notifiche di candidatura. I dati sintetici del test completo restano nell’istanza locale usa e getta.
+
 ## Stack e distribuzione dei servizi
 
 | Componente | Tecnologia e collocazione |

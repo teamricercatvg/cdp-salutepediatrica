@@ -28,7 +28,7 @@ export async function session() {
 	if (!token) return null;
 	const response = await backend("/auth/v1/user", undefined, token);
 	if (!response.ok) return null;
-	const { id, email } = await response.json();
+	const { id, email, email_confirmed_at } = await response.json();
 	const roles = await backend(
 		"/rest/v1/staff_roles?select=role&person=eq." + encodeURIComponent(id),
 		undefined,
@@ -36,6 +36,7 @@ export async function session() {
 	);
 	if (!roles.ok) throw Error("Roles unavailable");
 	return {
+		verified: Boolean(email_confirmed_at),
 		token,
 		id,
 		email,

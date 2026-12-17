@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the CDP admissions outbox every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+
+[Install]
+WantedBy=timers.target

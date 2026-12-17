@@ -1,3 +1,4 @@
+import { windows, openMessage, closed } from "@/lib/admissions/server";
 import { Site } from "./_components/site";
 import {
 	language,
@@ -22,6 +23,7 @@ export function generateMetadata() {
 
 export default async function Home() {
 	const lang = await language();
+	const calls = await windows();
 	return (
 		<Site path="/" lang={lang}>
 			<div className="hero wrap stack">
@@ -46,7 +48,15 @@ export default async function Home() {
 				<p className="lead">{summary[lang]}</p>
 			</div>
 			<div className="notice">
-				<div className="wrap">{labels.status[lang]}</div>
+				<div className="wrap">
+					{
+						(calls.some((c) => c.active)
+							? openMessage
+							: calls.length
+								? closed
+								: labels.status)[lang]
+					}
+				</div>
 			</div>
 			<div className="offer" id="corsi">
 				<div className="wrap cards">
