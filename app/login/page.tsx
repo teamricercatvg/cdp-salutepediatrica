@@ -40,9 +40,9 @@ const messages: Record<string, Translation> = {
 		"Correo confirmado. Ya puedes iniciar sesión con Google o con la contraseña que elegiste.",
 	),
 	google: tr(
-		"Non è stato possibile accedere con Google. Se è il primo accesso, registrati e conferma l’email. Altrimenti usa l’account Google associato o la password.",
-		"Google sign-in failed. If you’re new, register and confirm your email. Otherwise use your linked Google account or password.",
-		"No se pudo acceder con Google. Si es tu primera vez, regístrate y confirma el correo. Si ya tienes cuenta, usa el perfil de Google asociado o la contraseña.",
+		"Non è stato possibile accedere con Google. Se è il primo accesso, registrati e conferma l’email se richiesto. Altrimenti usa l’account Google associato o la password.",
+		"Google sign-in failed. If you’re new, register and confirm your email if requested. Otherwise use your linked Google account or password.",
+		"No se pudo acceder con Google. Si es tu primera vez, regístrate y confirma el correo si se solicita. Si ya tienes cuenta, usa el perfil de Google asociado o la contraseña.",
 	),
 	invalidLink: tr(
 		"Link scaduto o già utilizzato. Se hai già confermato l’email puoi accedere.",
@@ -101,9 +101,9 @@ export default async function Login({
 	}[mode];
 	const text = {
 		register: tr(
-			"Scegli Google o inserisci i tuoi dati. In entrambi i casi ti invieremo un’email per confermare l’indirizzo. Puoi registrarti anche prima dell’apertura delle candidature.",
-			"Use Google or enter your details. Either way, we’ll email you to confirm your address. You can register before applications open.",
-			"Usa Google o introduce tus datos. En ambos casos te enviaremos un correo para confirmar tu dirección. Puedes registrarte antes de que se abran las solicitudes.",
+			"Scegli Google o inserisci i tuoi dati. Con Gmail o Google Workspace verificato accedi subito e ricevi un’email di benvenuto. Negli altri casi conferma l’indirizzo via email. Puoi registrarti anche prima dell’apertura delle candidature.",
+			"Use Google or enter your details. With Gmail or verified Google Workspace you get immediate access and a welcome email. Otherwise, confirm your address by email. You can register before applications open.",
+			"Usa Google o introduce tus datos. Con Gmail o Google Workspace verificado accedes de inmediato y recibes un correo de bienvenida. En los demás casos, confirma tu dirección por correo. Puedes registrarte antes de que se abran las solicitudes.",
 		)[lang],
 		login: tr(
 			"Accedi alla tua area personale per consultare le candidature o gestire i corsi.",

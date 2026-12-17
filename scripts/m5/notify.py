@@ -17,6 +17,29 @@ MESSAGES = {
            "Consulta tu solicitud y las novedades en tu área personal."),
 }
 
+WELCOME = {
+    "it": ("Benvenuto in Salute Pediatrica Globale",
+           "Il tuo account è attivo. Non devi confermare nulla. Usa Google per accedere alla tua area personale. Quando le candidature saranno aperte, potrai compilare la domanda e salvarla in bozza. La registrazione non equivale all’invio di una domanda."),
+    "en": ("Welcome to Salute Pediatrica Globale",
+           "Your account is active. No confirmation is needed. Use Google to sign in. When applications open, you can start an application and save a draft. Creating an account does not submit an application."),
+    "es": ("Te damos la bienvenida a Salute Pediatrica Globale",
+           "Tu cuenta está activa. No necesitas confirmar nada. Usa Google para acceder a tu área personal. Cuando se abran las solicitudes, podrás completar el formulario y guardar un borrador. El registro no equivale al envío de una solicitud."),
+}
+
+WELCOME_CLAIM = """
+with job as (
+ select event from cdp_private.google_welcome
+ where sent is null and due<=now() order by due,event limit 1 for update skip locked
+), claimed as (
+ update cdp_private.google_welcome o set attempts=attempts+1,
+ due=now()+make_interval(mins=>least(720,5*(1<<least(8,attempts))))
+ from job where job.event=o.event returning o.event,o.person
+)
+select json_build_object('event',c.event,'state','welcome','email',a.email,'lang',a.language)
+from claimed c join cdp_private.candidates a on a.person=c.person
+join auth.users u on u.id=c.person and lower(u.email)=a.email and u.email_confirmed_at is not null;
+"""
+
 CLAIM = """
 with job as (
  select event from cdp_private.admission_outbox
@@ -40,11 +63,17 @@ def message(job):
     language = job["lang"]
     received, update, instructions = MESSAGES[language]
     mail = EmailMessage()
-    mail["Subject"] = "CDP · " + (received if job["state"] == "submitted" else update)
-    mail["Message-ID"] = f'<admission-{job["event"]}@salutepediatricaglobale.it>'
+    if job["state"] == "welcome":
+        subject, instructions = WELCOME[language]
+        kind, footer = "welcome", ""
+    else:
+        subject = received if job["state"] == "submitted" else update
+        kind, footer = "admission", f'\nID {job["application"]}\n'
+    mail["Subject"] = "CDP · " + subject
+    mail["Message-ID"] = f'<{kind}-{job["event"]}@salutepediatricaglobale.it>'
     mail["From"] = "Salute Pediatrica Globale <" + SENDER + ">"
     mail["To"] = job["email"]
-    mail.set_content(f'{instructions}\n{SITE}?lang={language}\n\nID {job["application"]}\n')
+    mail.set_content(f'{instructions}\n{SITE}?lang={language}\n{footer}')
     return mail
 
 def deliver(mail):
@@ -57,7 +86,7 @@ def deliver(mail):
 def run():
     failed = 0
     for _ in range(50):
-        raw = sql(CLAIM)
+        raw = sql(CLAIM) or sql(WELCOME_CLAIM)
         if not raw:
             break
         job = json.loads(raw)
@@ -66,7 +95,8 @@ def run():
         except (OSError, ValueError, smtplib.SMTPException):
             failed += 1
             continue
-        sql(f"update cdp_private.admission_outbox set sent=now() where event={int(job['event'])};")
+        table = "google_welcome" if job["state"] == "welcome" else "admission_outbox"
+        sql(f"update cdp_private.{table} set sent=now() where event={int(job['event'])};")
     if failed:
         raise SystemExit(f"{failed} notifications pending retry")
 

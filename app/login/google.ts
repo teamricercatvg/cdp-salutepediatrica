@@ -52,29 +52,64 @@ export async function signInGoogle(
 	).catch(() => null);
 	if (!account) redirect(failed);
 	const { address: email, subject, authoritative } = account;
-	const found = await backend(
-		"/rest/v1/rpc/google_account",
-		{ address: email, subject_id: subject, authoritative },
-		undefined,
-		true,
-	);
+	const lookup = () =>
+		backend(
+			"/rest/v1/rpc/google_account",
+			{ address: email, subject_id: subject, authoritative },
+			undefined,
+			true,
+		);
+	const found = await lookup();
 	if (!found.ok) redirect(failed);
-	const id = await found.json();
-	if (!id && signup === true) {
+	let id = await found.json();
+	const pending = async () => {
+		const response = await backend(
+			"/rest/v1/rpc/pending_google_candidate",
+			{ address: email, subject_id: subject },
+			undefined,
+			true,
+		);
+		if (!response.ok) redirect(failed);
+		return response.json();
+	};
+	let candidate = !id ? await pending() : null;
+	if (!id && !candidate && signup === true) {
 		const first = String(names?.first ?? account.first).trim(),
 			last = String(names?.last ?? account.last).trim();
 		if (!validName(first) || !validName(last)) return { first, last };
-		jar.set("cdp_google", "", { path: "/login", maxAge: 0 });
 		const ok = await register({
 			email,
 			first,
 			last,
 			lang,
 			googleSubject: subject,
+			authoritative,
 		}).catch(() => false);
-		redirect(base + (ok ? "&status=verify" : "&mode=resend&status=mailError"));
+		if (!ok || !authoritative) {
+			jar.set("cdp_google", "", { path: "/login", maxAge: 0 });
+			redirect(
+				base + (ok ? "&status=verify" : "&mode=resend&status=mailError"),
+			);
+		}
+		candidate = await pending();
 	}
 	jar.set("cdp_google", "", { path: "/login", maxAge: 0 });
+	if (candidate) {
+		if (!authoritative) redirect(base + "&status=verify");
+		// Also covers Google registrations left pending before immediate sign-in.
+		const confirmed = await backend(
+			"/auth/v1/admin/users/" + encodeURIComponent(candidate),
+			{ email_confirm: true },
+			undefined,
+			true,
+			"PUT",
+		);
+		if (!confirmed.ok) redirect(failed);
+		const activated = await lookup();
+		if (!activated.ok) redirect(failed);
+		id = await activated.json();
+		if (id !== candidate) redirect(failed);
+	}
 	if (!id) redirect(failed);
 	const grant = await (async () => {
 		// Exchange immediately on the server. No link is sent to or exposed in the browser.

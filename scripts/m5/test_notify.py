@@ -22,9 +22,21 @@ class NotificationTest(unittest.TestCase):
             for state in ("submitted", "review"):
                 job = dict(lang=lang, event=123, application="receipt", email="test@example.invalid", state=state)
                 self.assertIn(notify.MESSAGES[lang][state != "submitted"], notify.message(job)["Subject"])
-                with patch("notify.sql", side_effect=[json.dumps(job), "", ""]) as sql, patch("notify.deliver"):
+                with patch("notify.sql", side_effect=[json.dumps(job), "", "", ""]) as sql, patch("notify.deliver"):
                     notify.run()
                     self.assertIn("set sent=now()", sql.call_args_list[1].args[0])
-                with patch("notify.sql", side_effect=[json.dumps(job), ""]) as sql, patch("notify.deliver", side_effect=OSError):
+                with patch("notify.sql", side_effect=[json.dumps(job), "", ""]) as sql, patch("notify.deliver", side_effect=OSError):
                     self.assertRaises(SystemExit, notify.run)
                     self.assertEqual(sql.call_args_list[1].args[0], notify.CLAIM)
+
+    def test_google_welcome(self):
+        for lang, (subject, body) in notify.WELCOME.items():
+            job = dict(lang=lang, event=42, email="test@example.invalid", state="welcome")
+            with patch("notify.sql", side_effect=["", json.dumps(job), "", "", ""]) as sql, patch("notify.deliver") as send:
+                notify.run()
+                send.assert_called_once()
+                mail = send.call_args.args[0]
+                self.assertIn(subject, mail["Subject"])
+                self.assertIn(body, mail.get_content())
+                self.assertIn(notify.SITE + "?lang=" + lang, mail.get_content())
+                self.assertIn("google_welcome set sent=now()", sql.call_args_list[2].args[0])

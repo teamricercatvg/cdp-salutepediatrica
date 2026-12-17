@@ -45,8 +45,8 @@ type Registration = {
 	last: string;
 	lang: Language;
 } & (
-	| { googleSubject: string; password?: never }
-	| { googleSubject?: never; password: string }
+	| { googleSubject: string; authoritative: boolean; password?: never }
+	| { googleSubject?: never; authoritative?: never; password: string }
 );
 export async function register({
 	email,
@@ -54,6 +54,7 @@ export async function register({
 	last,
 	lang,
 	googleSubject,
+	authoritative,
 	password,
 }: Registration) {
 	if (!validAddress(email) || !validName(first) || !validName(last))
@@ -72,7 +73,7 @@ export async function register({
 	);
 	if (!reservation.ok) return false;
 	const action = await reservation.json();
-	if (action === "skip") return true;
+	if (action === "skip") return !authoritative;
 	if (action !== "create") return false;
 	// Password handling and confirmation tokens belong to Auth. Google-only accounts have
 	// an unknown random password, and can later opt into a password via recovery.
@@ -92,5 +93,6 @@ export async function register({
 		true,
 	);
 	if (!created.ok) return false;
-	return sendConfirmation(email);
+	// The Google action confirms only a matching pending subject.
+	return (googleSubject && authoritative) || sendConfirmation(email);
 }

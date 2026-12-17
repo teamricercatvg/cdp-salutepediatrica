@@ -566,6 +566,10 @@ export type Database = {
         Args: { address: string; authoritative: boolean; subject_id: string }
         Returns: string
       }
+      pending_google_candidate: {
+        Args: { address: string; subject_id: string }
+        Returns: string
+      }
       manage_staff: {
         Args: {
           address: string
