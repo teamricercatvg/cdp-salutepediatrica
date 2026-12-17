@@ -5,7 +5,8 @@ import {
 	t,
 	type WindowInfo,
 	type Application,
-	type DocumentState,
+	type AttachmentFile,
+	type Files,
 } from "./form";
 export const windows = cache(async (): Promise<WindowInfo[]> => {
 	if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) return [];
@@ -63,14 +64,15 @@ export async function ownApplications(user: User) {
 		user.token,
 	);
 }
-export async function documentState(id: string | null, token: string) {
-	if (!id) return null;
-	return (
-		(
-			await records<{ status: DocumentState }>(
-				"documents?select=status&id=eq." + id,
-				token,
-			)
-		)[0]?.status ?? null
+export async function applicationFiles(
+	application: string | undefined,
+	token: string,
+): Promise<Files> {
+	if (!application) return {};
+	const rows = await records<AttachmentFile>(
+		"documents?select=id,admission_kind,original_name,status&admission_kind=not.is.null&application=eq." +
+			application,
+		token,
 	);
+	return Object.fromEntries(rows.map((row) => [row.admission_kind, row]));
 }

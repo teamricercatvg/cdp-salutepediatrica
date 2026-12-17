@@ -5,10 +5,11 @@ import {
 	type Answers,
 	type Application,
 	type Rows,
-	type DocumentState,
+	type Files,
+	type AttachmentKind,
 	type WindowInfo,
 	type Field,
-	attachment,
+	missingAttachments,
 	cleanAnswers,
 	countries,
 	dateTime,
@@ -20,7 +21,9 @@ import {
 	visibleFields,
 } from "@/lib/admissions/form";
 import { Summary } from "./summary";
-import { checkCv, write } from "./actions";
+import { attachmentGuide } from "@/lib/admissions/attachments";
+import { Attachments } from "./attachments";
+import { checkFiles, write } from "./actions";
 
 const errors: Record<string, Translation> = {
 	invalid: t(
@@ -49,9 +52,9 @@ const errors: Record<string, Translation> = {
 		"Hay un borrador más reciente. Copia los cambios antes de recargar.",
 	),
 	incomplete: t(
-		"Controlla i dati e lo stato del CV prima di inviare.",
-		"Check your details and CV status before submitting.",
-		"Comprueba tus datos y el estado del CV antes del envío.",
+		"Controlla i dati e lo stato degli allegati prima di inviare.",
+		"Check your details and the status of your documents before submitting.",
+		"Comprueba tus datos y el estado de los documentos antes del envío.",
 	),
 	file: t(
 		"Scegli un PDF fino a 20 MiB.",
@@ -74,19 +77,6 @@ const errors: Record<string, Translation> = {
 		"Demasiados intentos. Inténtalo más tarde.",
 	),
 };
-const scan = {
-	available: t("CV verificato", "CV verified", "CV verificado"),
-	pending: t(
-		"Verifica del PDF in corso. Puoi continuare o tornare tra qualche minuto.",
-		"Checking your PDF. Continue or come back in a few minutes.",
-		"Verificando el PDF. Puedes continuar o volver en unos minutos.",
-	),
-	rejected: t(
-		"PDF non accettato. Carica un altro file.",
-		"PDF rejected. Upload another file.",
-		"PDF rechazado. Sube otro archivo.",
-	),
-};
 function upload(url: string, file: File, progress: (n: number) => void) {
 	return new Promise<void>((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
@@ -106,7 +96,7 @@ function upload(url: string, file: File, progress: (n: number) => void) {
 }
 function changeAnswer(old: Answers, key: string, value: Answers[string]) {
 	const next = { ...old, [key]: value };
-	if (key === "residence" || key === "awarded") {
+	if (key === "nationalities" || key === "residence" || key === "awarded") {
 		const keep = new Set(visibleFields(next).map((f) => f.key));
 		for (const k of Object.keys(next)) if (!keep.has(k)) delete next[k];
 	}
@@ -116,7 +106,7 @@ type Props = {
 	owner: string;
 	application?: Application;
 	initial: Answers;
-	cvState: DocumentState | null;
+	initialFiles: Files;
 	lang: Language;
 	call: WindowInfo;
 	email: string;
@@ -125,7 +115,7 @@ export function Editor({
 	owner,
 	application: a,
 	initial,
-	cvState,
+	initialFiles,
 	lang,
 	call,
 	email,
@@ -139,48 +129,83 @@ export function Editor({
 			? { ...initial, truth: false, privacy: false }
 			: initial,
 	);
-	const [file, setFile] = useState({
-		id: a?.cv ?? null,
-		name: a?.cv_name ?? null,
-		status: cvState,
-	});
+	const [files, setFiles] = useState(initialFiles);
+	const [active, setActive] = useState<AttachmentKind>();
+	const [applicationId, setApplicationId] = useState(a?.id);
+	const guide = attachmentGuide(call.slug);
 	const [saved, setSaved] = useState(a?.updated_at),
 		[dirty, setDirty] = useState(!a || a.call_version !== call.version);
 	const revision = useRef(a?.revision ?? 0),
 		pending = useRef(false),
 		dialog = useRef<HTMLDialogElement>(null),
 		heading = useRef<HTMLHeadingElement>(null);
-	const missing = issues(data, file.status === "available");
+	const missing: Field[] = [
+		...issues(data),
+		...missingAttachments(data, files).map((kind) => ({
+			key: "file-" + kind,
+			section: 1,
+			label: guide[kind].label,
+		})),
+	];
 	const set = (key: string, value: Answers[string]) => {
 		setData((old) => changeAnswer(old, key, value));
 		setDirty(true);
 		setError("");
 	};
-	function move(n: number) {
+	function move(n: number, elementId?: string) {
 		setStep(n);
 		requestAnimationFrame(() => {
+			const target = elementId && document.getElementById(elementId);
+			if (target) {
+				target.focus();
+				target.scrollIntoView({ block: "center" });
+				return;
+			}
 			heading.current?.focus();
 			heading.current?.scrollIntoView({ block: "start" });
 		});
 	}
 	useEffect(() => {
-		if (!file.id || file.status !== "pending" || busy) return;
-		const id = file.id;
+		if (
+			!applicationId ||
+			busy ||
+			!Object.values(files).some((f) => f?.status === "pending")
+		)
+			return;
 		const timer = setInterval(() => {
-			void checkCv(id)
-				.then((status) => {
-					if (status) setFile((f) => (f.id === id ? { ...f, status } : f));
+			void checkFiles(applicationId)
+				.then((latest) => {
+					if (!latest) return;
+					setFiles((current) => {
+						const next = { ...current };
+						for (const file of Object.values(latest)) {
+							if (file && current[file.admission_kind]?.id === file.id)
+								next[file.admission_kind] = file;
+						}
+						return next;
+					});
 				})
 				.catch(() => {});
 		}, 12000);
 		return () => clearInterval(timer);
-	}, [file.id, file.status, busy]);
+	}, [applicationId, files, busy]);
 	async function save(
 		op: "save" | "submit" | "upload",
-		pdf?: File,
+		uploadFile?: { kind: AttachmentKind; pdf: File },
 		nextLanguage?: Language,
 	) {
 		if (pending.current) return false;
+		const pdf = uploadFile?.pdf;
+		setActive(uploadFile?.kind);
+		if (
+			pdf &&
+			(pdf.size < 5 ||
+				pdf.size > 20971520 ||
+				!pdf.name.toLowerCase().endsWith(".pdf"))
+		) {
+			setError("file");
+			return false;
+		}
 		pending.current = true;
 		setBusy(true);
 		setError("");
@@ -195,6 +220,7 @@ export function Editor({
 				lang: nextLanguage ?? lang,
 				answers,
 				filename: pdf?.name,
+				kind: uploadFile?.kind,
 			});
 			if (result.submitted) {
 				window.location.reload();
@@ -205,8 +231,20 @@ export function Editor({
 				setSaved(result.updated);
 				setDirty(false);
 				setData(answers);
-				if (pdf && result.cv)
-					setFile({ id: result.cv, name: pdf.name, status: "pending" });
+				setApplicationId(result.id);
+				if (uploadFile && result.file_id) {
+					const id = result.file_id;
+					const { kind, pdf } = uploadFile;
+					setFiles((old) => ({
+						...old,
+						[kind]: {
+							id,
+							original_name: pdf.name,
+							admission_kind: kind,
+							status: "pending",
+						},
+					}));
+				}
 			}
 			if (result.error) {
 				setError(result.error);
@@ -285,8 +323,8 @@ export function Editor({
 						{
 							t(
 								"Puoi salvare anche se mancano dati o allegati.",
-								"You can save even if information or your CV is missing.",
-								"Puedes guardar aunque falten datos o el CV.",
+								"You can save even if information or documents are missing.",
+								"Puedes guardar aunque falten datos o documentos.",
 							)[lang]
 						}
 					</p>
@@ -382,38 +420,16 @@ export function Editor({
 								</div>
 							))}
 						{step === 1 && (
-							<div className="m5-field">
-								<label>
-									{attachment[lang]} · PDF ≤ 20 MiB
-									<input
-										type="file"
-										accept=".pdf,application/pdf"
-										onChange={(e) => {
-											const pdf = e.target.files?.[0];
-											e.target.value = "";
-											if (!pdf) return;
-											if (
-												pdf.size < 5 ||
-												pdf.size > 20971520 ||
-												!pdf.name.toLowerCase().endsWith(".pdf")
-											) {
-												setError("file");
-												return;
-											}
-											void save("upload", pdf);
-										}}
-									/>
-								</label>
-								{uploading ? (
-									<progress max="100" value={progress} aria-label="PDF" />
-								) : (
-									file.status && (
-										<p role="status">
-											{file.name} · {scan[file.status][lang]}
-										</p>
-									)
-								)}
-							</div>
+							<Attachments
+								lang={lang}
+								course={call.slug}
+								answers={data}
+								files={files}
+								active={active}
+								progress={progress}
+								error={error === "expired" ? undefined : errors[error]?.[lang]}
+								onUpload={(kind, pdf) => void save("upload", { kind, pdf })}
+							/>
 						)}
 					</fieldset>
 					{(review || !dirty) && missing.length > 0 && (
@@ -430,7 +446,11 @@ export function Editor({
 							<ul>
 								{missing.map((f) => (
 									<li key={f.key}>
-										<button type="button" onClick={() => move(f.section)}>
+										<button
+											type="button"
+											disabled={busy}
+											onClick={() => move(f.section, f.key)}
+										>
 											{f.kind === "checkbox"
 												? sections[4][lang] +
 													" · " +
@@ -445,12 +465,7 @@ export function Editor({
 						</div>
 					)}
 					{review && (
-						<Summary
-							lang={lang}
-							a={data}
-							cv={file.status === "available" ? file.id : null}
-							filename={file.name}
-						/>
+						<Summary lang={lang} a={data} files={files} course={call.slug} />
 					)}
 					<div className="m5-controls stack">
 						<p role="status">
@@ -472,7 +487,7 @@ export function Editor({
 											dateTime(saved, lang)
 										: ""}
 						</p>
-						{error && (
+						{error && (!active || step !== 1 || error === "expired") && (
 							<p role="alert">
 								{errors[error]?.[lang]}{" "}
 								{error === "expired" && (
@@ -556,9 +571,9 @@ export function Editor({
 					<p>
 						{
 							t(
-								"Dopo l’invio potrai rileggere i dati e scaricare il CV, ma non potrai più modificarli.",
-								"After submission, you can review your answers and download your CV, but you cannot change them.",
-								"Tras el envío podrás consultar los datos y descargar tu CV, pero ya no podrás modificarlos.",
+								"Dopo l’invio potrai rileggere i dati e scaricare gli allegati, ma non potrai più modificarli.",
+								"After submission, you can review your answers and download your documents, but you cannot change them.",
+								"Tras el envío podrás consultar los datos y descargar los documentos, pero ya no podrás modificarlos.",
 							)[lang]
 						}
 					</p>
@@ -797,8 +812,30 @@ function Country({ f, lang, value, update }: Control) {
 
 export function Preview({ lang }: { lang: Language }) {
 	const [answers, setAnswers] = useState<Answers>({});
+	const [course, setCourse] = useState("medici");
 	return (
 		<div className="stack">
+			<label>
+				{
+					t(
+						"Corso da visualizzare",
+						"Course to preview",
+						"Curso para la vista previa",
+					)[lang]
+				}
+				<select
+					name="previewCourse"
+					value={course}
+					onChange={(e) => setCourse(e.target.value)}
+				>
+					<option value="medici">
+						{t("Medici", "Doctors", "Médicos")[lang]}
+					</option>
+					<option value="infermieri">
+						{t("Infermieri", "Nurses", "Enfermería")[lang]}
+					</option>
+				</select>
+			</label>
 			{sections.slice(0, 5).map((title, i) => (
 				<section className="card m5-fields" key={title.it}>
 					<h2>{title[lang]}</h2>
@@ -825,10 +862,7 @@ export function Preview({ lang }: { lang: Language }) {
 							</div>
 						))}
 					{i === 1 && (
-						<label>
-							{attachment[lang]} · PDF ≤ 20 MiB
-							<input type="file" disabled />
-						</label>
+						<Attachments lang={lang} course={course} answers={answers} />
 					)}
 				</section>
 			))}

@@ -72,9 +72,9 @@ export default async function Call({ params }: CourseRoute) {
 								<p>
 									{
 										tr(
-											"Verifica l’email, compila la domanda e allega il CV in PDF. Puoi salvare e riprendere la bozza prima dell’invio definitivo.",
-											"Verify your email, complete the form and attach your CV as a PDF. You can save and resume your draft before submitting.",
-											"Verifica tu correo, completa la solicitud y adjunta tu CV en PDF. Puedes guardar y retomar el borrador antes del envío definitivo.",
+											"Verifica l’email e allega il CV. Se non hai una cittadinanza UE, prepara tutti i nove documenti richiesti, incluso il CV, e il riconoscimento del titolo se applicabile. Ogni allegato va in un PDF separato. Puoi salvare e riprendere la bozza.",
+											"Verify your email and attach your CV. If you have no EU citizenship, prepare all nine required documents, including your CV, plus proof of degree recognition if applicable. Use a separate PDF for each. You can save and resume your draft.",
+											"Verifica tu correo y adjunta tu CV. Si no tienes ciudadanía de la UE, prepara los nueve documentos obligatorios, incluido el CV, y la constancia de reconocimiento si corresponde. Usa un PDF por documento. Puedes guardar y retomar el borrador.",
 										)[lang]
 									}
 								</p>

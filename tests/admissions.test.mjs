@@ -6,6 +6,8 @@ import {
 	countries,
 	cleanAnswers,
 	issues,
+	requiredAttachments,
+	missingAttachments,
 	fields,
 	levels,
 	visibleFields,
@@ -32,7 +34,7 @@ const complete = {
 	privacy: true,
 	truth: true,
 };
-test("M5 v3 · 249 countries, three complete languages, no minimum CEFR or extra attachments", () => {
+test("M5 v3 · 249 countries, three complete languages, no minimum CEFR, dual EU citizenship", () => {
 	assert.equal(new Set(countries).size, 249);
 	for (const f of fields)
 		for (const text of [
@@ -42,14 +44,11 @@ test("M5 v3 · 249 countries, three complete languages, no minimum CEFR or extra
 		])
 			for (const lang of ["it", "en", "es"]) assert.ok(text[lang]);
 	assert.equal(Object.keys(levels).length, 7);
-	assert.deepEqual(issues(cleanAnswers(complete), true), []);
-	assert.deepEqual(
-		issues(complete, false).map((f) => f.key),
-		["cv"],
-	);
+	assert.deepEqual(issues(cleanAnswers(complete)), []);
+	assert.deepEqual(missingAttachments(complete, {}), ["cv"]);
 	for (const f of visibleFields(complete).filter((f) => !f.optional))
 		assert(
-			issues(cleanAnswers({ ...complete, [f.key]: undefined }), true).some(
+			issues(cleanAnswers({ ...complete, [f.key]: undefined })).some(
 				(x) => x.key === f.key,
 			),
 		);
@@ -65,9 +64,7 @@ test("M5 v3 · hidden answers and untrusted fields are discarded, document langu
 	});
 	assert.deepEqual(a, complete);
 	assert.deepEqual(
-		issues({ ...a, residence: "SV", awarded: "abroad" }, true).map(
-			(f) => f.key,
-		),
+		issues({ ...a, residence: "SV", awarded: "abroad" }).map((f) => f.key),
 		["visa", "degreeLanguage", "transcriptLanguage"],
 	);
 	assert.equal(
@@ -81,10 +78,8 @@ test("M5 v3 · hidden answers and untrusted fields are discarded, document langu
 	assert.throws(() => cleanAnswers({ ...a, nationalities: ["XX"] }));
 	assert.throws(() => cleanAnswers({ ...a, english: "fluent" }));
 	assert.equal(
-		issues(
-			{ ...a, mobile: "123", birthDate: "2020-02-31", duration: "0" },
-			true,
-		).length,
+		issues({ ...a, mobile: "123", birthDate: "2020-02-31", duration: "0" })
+			.length,
 		4,
 	);
 });
@@ -130,6 +125,63 @@ test("M5 · Google signature, issuer, audience, nonce and verified Gmail address
 			(await generateKeyPair("RS256")).publicKey,
 			"cdp",
 			"unique",
+		),
+	);
+});
+
+test("§1.5 · citizenship, country of practice, recognition and all mandatory files", () => {
+	const a = { ...complete, nationalities: ["SV", "GT"], residence: "IT" };
+	assert.deepEqual(
+		issues(a).map((f) => f.key),
+		["practiceCountry", "professionalDegreeCountry"],
+	);
+	const local = cleanAnswers({
+		...a,
+		practiceCountry: "SV",
+		professionalDegreeCountry: "SV",
+	});
+	assert.deepEqual(issues(local), []);
+	assert.deepEqual(requiredAttachments(local), [
+		"degreeCopy",
+		"registration",
+		"identity",
+		"passport",
+		"employment",
+		"cv",
+		"motivationLetter",
+		"endorsement",
+		"commitment",
+	]);
+	const foreign = { ...local, practiceCountry: "GT" };
+	const all = requiredAttachments(foreign);
+	assert.equal(all.length, 10);
+	assert.ok(all.includes("recognition"));
+	const files = Object.fromEntries(
+		all.map((kind) => [kind, { status: "available" }]),
+	);
+	assert.deepEqual(missingAttachments(foreign, files), []);
+	for (const key of all)
+		for (const status of ["pending", "rejected", undefined]) {
+			assert.deepEqual(
+				missingAttachments(foreign, { ...files, [key]: { status } }),
+				[key],
+			);
+		}
+	const dual = cleanAnswers({
+		...foreign,
+		nationalities: ["SV", "DE"],
+		residence: "SV",
+	});
+	assert.deepEqual(requiredAttachments(dual), ["cv"]);
+	assert.equal(dual.practiceCountry, undefined);
+	assert.equal(dual.professionalDegreeCountry, undefined);
+	assert.deepEqual(
+		requiredAttachments({ ...dual, nationalities: ["GB", "CH"] }),
+		all.filter((k) => k !== "recognition"),
+	);
+	assert.ok(
+		issues({ ...dual, nationalities: [] }).some(
+			(i) => i.key === "nationalities",
 		),
 	);
 });

@@ -185,28 +185,34 @@ export type Database = {
       }
       documents: {
         Row: {
+          admission_kind: string | null
           application: string | null
           created_at: string
           id: string
           module: string | null
+          original_name: string | null
           published: boolean
           status: string
           uploader: string
         }
         Insert: {
+          admission_kind?: string | null
           application?: string | null
           created_at?: string
           id?: string
           module?: string | null
+          original_name?: string | null
           published?: boolean
           status?: string
           uploader?: string
         }
         Update: {
+          admission_kind?: string | null
           application?: string | null
           created_at?: string
           id?: string
           module?: string | null
+          original_name?: string | null
           published?: boolean
           status?: string
           uploader?: string
@@ -608,6 +614,7 @@ export type Database = {
           op: string
           payload: Json
           target: string
+          upload_kind?: string
           version_seen: string
         }
         Returns: Json

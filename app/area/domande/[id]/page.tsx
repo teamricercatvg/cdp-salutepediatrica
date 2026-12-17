@@ -95,7 +95,7 @@ export default async function Detail({
 						</form>
 					</details>
 				)}
-				<Receipt a={a} user={user} lang={lang} />
+				<Receipt course={course.slug} a={a} user={user} lang={lang} />
 			</div>
 		</Site>
 	);

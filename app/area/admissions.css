@@ -276,3 +276,45 @@
 .m5 .m5-row > label {
 	align-content: start;
 }
+.m5-attachments,
+.m5-attachment,
+.m5-attachments .m5-notice {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 8px;
+}
+.m5-attachment {
+	padding: 18px 0;
+	border-bottom: 1px solid var(--line);
+}
+.m5-attachment [role="status"] {
+	color: var(--violet);
+}
+.m5 .m5-choose {
+	position: relative;
+	justify-self: start;
+}
+.m5-choose input[type="file"] {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+.m5-choose:focus-within .btn {
+	outline: 3px solid var(--violet);
+	outline-offset: 3px;
+}
+.m5-choose:hover .btn {
+	background: var(--green);
+}
+.m5-choose:has(:disabled) {
+	opacity: 0.6;
+}
+.m5-choose input:disabled {
+	cursor: default;
+}
+.m5-attachment progress {
+	width: 100%;
+	accent-color: var(--violet);
+}

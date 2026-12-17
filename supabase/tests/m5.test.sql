@@ -20,7 +20,7 @@ insert into profiles(id,display_name) values ('00000000-0000-4000-8000-000000000
 insert into staff_roles(person,role) values('00000000-0000-4000-8000-000000000103','manager');
 create function pg_temp.save_form(op text, rev int) returns jsonb language sql as $$
  select write_admission('00000000-0000-4000-8000-000000000101',(select edition from admission_calls where slug='medici'),rev,op,
- '{"privacy":true,"truth":true}', 'v3','en','{"version":"v3"}','test.pdf')
+ '{"privacy":true,"truth":true,"nationalities":["SV","IT"]}', 'v3','en','{"version":"v3"}','test.pdf')
 $$;
 select is(pg_temp.save_form('save',0)->>'revision','1','New draft');
 select is(pg_temp.save_form('save',0)->>'error','conflict','Prevent stale write');

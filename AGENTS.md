@@ -22,7 +22,7 @@ documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo s
 
 ## M5 · Candidature
 
-Consultare [Ammissioni](docs/m5/AMMISSIONI.md) per il modulo v3, la procedura riservata di apertura, Google Identity Services, il controllo dei CV e le notifiche Netcup. M5 aggiunge due edizioni inizialmente chiuse. La registrazione dei candidati è gestita dal backend. Non abilitare la registrazione pubblica di Supabase. Il relay Google Workspace del dominio è configurato per Auth e per le notifiche di candidatura. I dati sintetici del test completo restano nell’istanza locale usa e getta.
+Consultare [Ammissioni](docs/m5/AMMISSIONI.md) per il modulo v3, la procedura riservata di apertura, Google Identity Services, gli allegati condizionati dalle cittadinanze e le notifiche Netcup. M5 aggiunge due edizioni inizialmente chiuse. La registrazione dei candidati è gestita dal backend. Non abilitare la registrazione pubblica di Supabase. Il relay Google Workspace del dominio è configurato per Auth e per le notifiche di candidatura. I dati sintetici del test completo restano nell’istanza locale usa e getta.
 
 ## Stack e distribuzione dei servizi
 

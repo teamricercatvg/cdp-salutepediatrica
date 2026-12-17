@@ -3,7 +3,7 @@ import { Site } from "@/app/_components/site";
 import { language, tr, url } from "@/lib/site";
 import { findCourse, type CourseRoute } from "@/lib/courses";
 import {
-	documentState,
+	applicationFiles,
 	identity,
 	ownApplications,
 	records,
@@ -46,7 +46,7 @@ export default async function ApplicationPage({ params }: CourseRoute) {
 				</h1>
 				<p>{course.title[lang]}</p>
 				{a && (a.submitted_at || !call?.active) ? (
-					<Receipt a={a} lang={lang} user={user} />
+					<Receipt course={course.slug} a={a} lang={lang} user={user} />
 				) : (
 					call && (
 						<Editor
@@ -56,7 +56,7 @@ export default async function ApplicationPage({ params }: CourseRoute) {
 							call={call}
 							email={user.email}
 							application={a}
-							cvState={await documentState(a?.cv ?? null, user.token)}
+							initialFiles={await applicationFiles(a?.id, user.token)}
 							initial={
 								a?.answers ?? {
 									firstName: profile.first_name,

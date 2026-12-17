@@ -27,3 +27,4 @@ kill -0 "$web_pid"
 psql -X -v ON_ERROR_STOP=1 -c "update admission_calls set enabled=true,version='Example-v3',opens_at=now()-interval '1 hour',closes_at=now()+interval '1 day';"
 node scripts/m5/flow.mjs
 node scripts/m5/flow.mjs --mobile
+node scripts/m5/flow.mjs --eu

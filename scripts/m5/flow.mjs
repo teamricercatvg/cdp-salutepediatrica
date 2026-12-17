@@ -31,6 +31,7 @@ const browser = await chromium.launch({
 const name = "m5-" + randomUUID().slice(0, 8),
 	password = randomUUID(),
 	email = name + "@example.invalid";
+const eu = process.argv.includes("--eu");
 const mobile = process.argv.includes("--mobile"),
 	slug = mobile ? "infermieri" : "medici";
 const page = await browser.newPage({
@@ -108,7 +109,7 @@ try {
 	await fill("birthDate", "1990-04-04");
 	await choose("birthCountry", "SV");
 	await choose("nationalities", "SV");
-	await choose("nationalities", "IT");
+	if (eu) await choose("nationalities", "IT");
 	await choose("residence", "SV");
 	await choose("visa", "unknown");
 	await choose("residence", "IT");
@@ -122,6 +123,15 @@ try {
 	await page.getByRole("link", { name: "EN", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("lang", "en");
 	await step(1);
+	if (!eu) {
+		await choose("practiceCountry", mobile ? "GT" : "SV");
+		await choose("professionalDegreeCountry", "SV");
+		await expect(page.locator(".m5-attachments")).toContainText(
+			mobile ? "JVPE" : "JVPM",
+		);
+	}
+	const nr = eu ? 1 : mobile ? 10 : 9;
+	await expect(page.locator('input[type="file"]')).toHaveCount(nr);
 	await choose("profession", mobile ? "nurse" : "doctor");
 	await fill("degree", "Licenciatura");
 	await fill("university", "Universidad Ejemplo");
@@ -132,7 +142,7 @@ try {
 	await choose("awarded", "abroad");
 	await fill("degreeLanguage", "Español");
 	await fill("transcriptLanguage", "Español");
-	const input = page.locator('input[type="file"]');
+	const input = field("file-cv");
 	await input.setInputFiles({
 		name: "bad.txt",
 		mimeType: "text/plain",
@@ -178,7 +188,7 @@ try {
 	await page.reload();
 	await step(1);
 	await expect(page.locator(".m5-field [role=status]")).toContainText(
-		"CV verified",
+		"PDF ready",
 	);
 	console.log("Resume, languages, signed upload retry passed");
 	await step(2);
@@ -193,7 +203,68 @@ try {
 	for (const box of await page.locator("input[type=checkbox]").all())
 		await box.check();
 	await btn("Save and continue").click();
-	await expect(btn("Confirm and submit")).toBeEnabled();
+	if (!eu) {
+		await expect(btn("Confirm and submit")).toBeDisabled();
+		await expect(page.locator(".m5-missing li")).toHaveCount(nr - 1);
+		await page.locator(".m5-missing button").first().click();
+		await expect(field("file-degreeCopy")).toBeFocused();
+		const fileNames = await page
+			.locator('input[type="file"]')
+			.evaluateAll((list) => list.map((e) => e.name.slice(5)));
+		await screenshot("attachments");
+		const id = sql("select id from applications where cv='" + cv + "'");
+		for (const kind of fileNames.filter((k) => k !== "cv")) {
+			const uploaded = page.waitForResponse(
+				(r) =>
+					r.request().method() === "PUT" &&
+					r.url().includes("/object/upload/sign/"),
+			);
+			await field("file-" + kind).setInputFiles({
+				...file,
+				name: kind + ".pdf",
+			});
+			assert.equal((await uploaded).ok(), true);
+			await expect(btn("Save draft")).toBeEnabled();
+			const key = sql(
+				"select id from documents where application='" +
+					id +
+					"' and admission_kind='" +
+					kind +
+					"'",
+			);
+			assert(key);
+			const uploadedFile = await admin(
+				"/storage/v1/object/cdp-quarantine/" + key,
+			);
+			assert(pdf.equals(Buffer.from(await uploadedFile.arrayBuffer())));
+			const accepted = await admin(
+				"/storage/v1/object/cdp-documents/" + key,
+				pdf,
+				{ "content-type": "application/pdf" },
+			);
+			assert(accepted.ok);
+			if (kind !== "commitment")
+				sql(
+					"update public.documents set status='available' where id='" +
+						key +
+						"'",
+				);
+		}
+		await page.reload();
+		await step(5);
+		await expect(btn("Confirm and submit")).toBeDisabled();
+		await expect(page.locator(".m5-missing li")).toHaveCount(1);
+		await expect(page.locator(".m5-missing")).toContainText(
+			"Personal commitment letter",
+		);
+		sql(
+			"update public.documents set status='available' where application='" +
+				id +
+				"' and admission_kind='commitment'",
+		);
+		console.log("Blocked until final letter passed verification", slug, nr);
+	}
+	await expect(btn("Confirm and submit")).toBeEnabled({ timeout: 20000 });
 	await screenshot("review");
 	await btn("Confirm and submit").click();
 	await btn("Return to review").click();
@@ -205,6 +276,9 @@ try {
 	);
 	await expect(page.locator("main input")).toHaveCount(0);
 	await screenshot("receipt");
+	await expect(
+		page.locator('.m5-summary a[href^="/area/allegati/"]'),
+	).toHaveCount(nr);
 	const url = await page
 		.getByRole("link", { name: "CV.pdf" })
 		.getAttribute("href");
@@ -244,10 +318,30 @@ try {
 	await expect(field("visa")).toBeVisible();
 	await choose("residence", "IT");
 	await expect(field("visa")).toHaveCount(0);
+	await choose("nationalities", "SV");
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(9);
+	await expect(page.locator(".m5-attachments")).toContainText("JVPM");
+	await choose("previewCourse", "infermieri");
+	await expect(page.locator(".m5-attachments")).toContainText("JVPE");
+	await choose("practiceCountry", "SV");
+	await choose("professionalDegreeCountry", "IT");
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(10);
 	await screenshot("preview");
+	await choose("nationalities", "FR");
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(1);
 	await page.goto("/area/domande?lang=it&search=" + name);
 	await expect(page.locator(".m5-list")).toHaveCount(1);
 	await page.locator(".m5-list").click();
+	const links = page.locator('.m5-summary a[href^="/area/allegati/"]');
+	await expect(links).toHaveCount(nr);
+	for (const link of await links.all()) {
+		const response = await page.request.get(
+			base + (await link.getAttribute("href")),
+		);
+		assert.equal(response.status(), 200);
+		assert(pdf.equals(await response.body()));
+	}
+	console.log("All staff downloads passed", nr);
 	await page.locator("main summary").click();
 	await choose("step", "integration");
 	await fill("note", "Contatta la segreteria");

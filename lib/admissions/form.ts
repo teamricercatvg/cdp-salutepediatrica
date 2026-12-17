@@ -12,7 +12,7 @@ const eu = new Set(
 );
 export const sections = [
 	t("Dati personali", "Personal details", "Datos personales"),
-	t("Titolo di studio e CV", "Qualification and CV", "Titulación y CV"),
+	t("Titolo e allegati", "Degree and documents", "Título y documentos"),
 	t("Lingue parlate", "Languages", "Idiomas"),
 	t(
 		"Esperienze e motivazione",
@@ -59,6 +59,58 @@ export const levels = {
 		"C2 — Me expreso con naturalidad y capto los matices de significado.",
 	),
 };
+export function nonEU(a: Answers) {
+	const citizens = a.nationalities;
+	return (
+		Array.isArray(citizens) &&
+		citizens.length > 0 &&
+		!citizens.some((c) => eu.has(String(c)))
+	);
+}
+export type AttachmentKind =
+	| "degreeCopy"
+	| "recognition"
+	| "registration"
+	| "identity"
+	| "passport"
+	| "employment"
+	| "cv"
+	| "motivationLetter"
+	| "endorsement"
+	| "commitment";
+export type AttachmentFile = {
+	id: string;
+	original_name: string;
+	admission_kind: AttachmentKind;
+	status: DocumentState;
+};
+export type Files = Partial<Record<AttachmentKind, AttachmentFile>>;
+
+export function requiredAttachments(a: Answers): AttachmentKind[] {
+	if (!nonEU(a)) return ["cv"];
+	const kinds: AttachmentKind[] = [
+		"degreeCopy",
+		"registration",
+		"identity",
+		"passport",
+		"employment",
+		"cv",
+		"motivationLetter",
+		"endorsement",
+		"commitment",
+	];
+	if (
+		a.practiceCountry &&
+		a.professionalDegreeCountry &&
+		a.practiceCountry !== a.professionalDegreeCountry
+	)
+		kinds.splice(1, 0, "recognition");
+	return kinds;
+}
+export function missingAttachments(a: Answers, files: Files) {
+	return requiredAttachments(a).filter((k) => files[k]?.status !== "available");
+}
+
 export const attachment = t(
 	"Curriculum vitae aggiornato",
 	"Current CV",
@@ -189,6 +241,28 @@ export const fields: Field[] = [
 			"Es. +39 333 1234567",
 			"E.g. +39 333 1234567",
 			"Ej. +39 333 1234567",
+		),
+	},
+	{
+		section: 1,
+		key: "practiceCountry",
+		kind: "country",
+		visible: nonEU,
+		label: t(
+			"Paese di riferimento per l’esercizio professionale",
+			"Country of professional practice",
+			"País de referencia para el ejercicio profesional",
+		),
+	},
+	{
+		section: 1,
+		key: "professionalDegreeCountry",
+		kind: "country",
+		visible: nonEU,
+		label: t(
+			"Paese di conseguimento del titolo in medicina o infermieristica",
+			"Country where you earned your medical or nursing degree",
+			"País donde obtuvo su título de medicina o enfermería",
 		),
 	},
 	{
@@ -505,7 +579,7 @@ export function todayRome() {
 		new Date(),
 	);
 }
-export function issues(a: Answers, ready: boolean) {
+export function issues(a: Answers) {
 	const problems = visibleFields(a).filter((f) => {
 		const value = a[f.key];
 		if (
@@ -532,7 +606,6 @@ export function issues(a: Answers, ready: boolean) {
 			);
 		return false;
 	});
-	if (!ready) problems.push({ key: "cv", section: 1, label: attachment });
 	return problems;
 }
 export function dateTime(iso: string, lang: Language) {

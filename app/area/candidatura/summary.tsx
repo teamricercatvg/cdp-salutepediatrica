@@ -8,21 +8,24 @@ import {
 	sections,
 	notice,
 	noticeLink,
-	attachment,
+	requiredAttachments,
+	type Files,
 } from "@/lib/admissions/form";
+import { attachmentGuide } from "@/lib/admissions/attachments";
 export function Summary({
 	a,
 	lang,
 	accepted,
-	cv,
-	filename,
+	files,
+	course,
 }: {
 	a: Answers;
 	lang: Language;
 	accepted?: Application["declarations"];
-	cv: string | null;
-	filename: string | null;
+	files: Files;
+	course: string;
 }) {
+	const guide = attachmentGuide(course);
 	const names = new Intl.DisplayNames(lang, { type: "region" });
 	return (
 		<div className="m5-summary">
@@ -80,25 +83,29 @@ export function Summary({
 									</div>
 								);
 							})}
-							{i === 1 && (
-								<div>
-									<dt>{attachment[lang]}</dt>
-									<dd>
-										{cv ? (
-											<a
-												className="text-link"
-												href={"/area/cv/" + cv}
-												target="_blank"
-												rel="noreferrer"
-											>
-												{filename ?? "CV.pdf"}
-											</a>
-										) : (
-											"—"
-										)}
-									</dd>
-								</div>
-							)}
+							{i === 1 &&
+								requiredAttachments(a).map((kind) => {
+									const file = files[kind];
+									return (
+										<div key={kind}>
+											<dt>{guide[kind].label[lang]}</dt>
+											<dd>
+												{file?.status === "available" ? (
+													<a
+														className="text-link"
+														href={"/area/allegati/" + file.id}
+														target="_blank"
+														rel="noreferrer"
+													>
+														{file.original_name}
+													</a>
+												) : (
+													"—"
+												)}
+											</dd>
+										</div>
+									);
+								})}
 						</dl>
 						{i === 4 && (
 							<>

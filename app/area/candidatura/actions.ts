@@ -1,12 +1,14 @@
 "use server";
 import { backend, session } from "@/lib/access";
 import { locale } from "@/lib/access-copy";
-import { documentState } from "@/lib/admissions/server";
+import { applicationFiles } from "@/lib/admissions/server";
 import {
 	cleanAnswers,
 	issues,
 	declarations,
 	type Answers,
+	type AttachmentKind,
+	requiredAttachments,
 } from "@/lib/admissions/form";
 
 type Write = {
@@ -18,12 +20,13 @@ type Write = {
 	lang: string;
 	op: "save" | "submit" | "upload";
 	filename?: string;
+	kind?: AttachmentKind;
 };
 type Result = {
 	error?: string;
 	id?: string;
 	revision?: number;
-	cv?: string;
+	file_id?: string;
 	updated?: string;
 	submitted?: boolean;
 	upload?: string;
@@ -39,13 +42,14 @@ export async function write(input: Write): Promise<Result> {
 	} catch {
 		return { error: "invalid" };
 	}
-	if (op === "submit" && issues(payload, true).length)
-		return { error: "incomplete" };
+	if (op === "submit" && issues(payload).length) return { error: "incomplete" };
 	const filename =
 		op === "upload" ? input.filename?.replace(/[/\\\p{Cc}]/gu, "_") : null;
 	if (
 		op === "upload" &&
-		(!filename ||
+		(!input.kind ||
+			!requiredAttachments(payload).includes(input.kind) ||
+			!filename ||
 			filename.length > 250 ||
 			!filename.toLowerCase().endsWith(".pdf"))
 	)
@@ -62,16 +66,17 @@ export async function write(input: Write): Promise<Result> {
 			version_seen: version,
 			accepted: op === "submit" ? declarations(lang) : null,
 			filename: filename ?? null,
+			upload_kind: op === "upload" ? input.kind : null,
 		},
 		undefined,
 		true,
 	);
 	if (!r.ok) return { error: "failed" };
 	const data: Result = await r.json();
-	if (op === "upload" && data.cv) {
+	if (op === "upload" && data.file_id) {
 		// The signed PUT only authorizes this fresh UUID, without overwrite or a session token.
 		const ticket = await backend(
-			"/storage/v1/object/upload/sign/cdp-quarantine/" + data.cv,
+			"/storage/v1/object/upload/sign/cdp-quarantine/" + data.file_id,
 			{},
 			user.token,
 		);
@@ -79,15 +84,17 @@ export async function write(input: Write): Promise<Result> {
 		const { url } = await ticket.json();
 		if (
 			typeof url !== "string" ||
-			!url.startsWith("/object/upload/sign/cdp-quarantine/" + data.cv + "?")
+			!url.startsWith(
+				"/object/upload/sign/cdp-quarantine/" + data.file_id + "?",
+			)
 		)
 			return { ...data, error: "upload" };
 		data.upload = process.env.SUPABASE_URL + "/storage/v1" + url;
 	}
 	return data;
 }
-export async function checkCv(id: string) {
+export async function checkFiles(id: string) {
 	const user = await session();
 	if (!user?.verified || !/^[a-f0-9-]{36}$/.test(id)) return null;
-	return documentState(id, user.token);
+	return applicationFiles(id, user.token);
 }

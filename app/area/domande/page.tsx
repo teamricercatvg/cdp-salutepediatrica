@@ -36,8 +36,9 @@ export default async function Inbox({
 		.slice(0, 100);
 	const query = new URLSearchParams({
 		select:
-			"id,edition,state,submitted_at,email,answers->>firstName,answers->>lastName,document:documents!applications_cv_fkey(status)",
+			"id,edition,state,submitted_at,email,answers->>firstName,answers->>lastName,files:documents!documents_application_fkey(status)",
 		submitted_at: "not.is.null",
+		"files.admission_kind": "not.is.null",
 		order: "submitted_at.desc,id.asc",
 		limit: "26",
 		offset: String((page - 1) * 25),
@@ -57,7 +58,7 @@ export default async function Inbox({
 		Application & {
 			firstName: string;
 			lastName: string;
-			document: { status: string } | null;
+			files: { status: string }[];
 		}
 	>("applications?" + query, user.token);
 	const link = (n: number) =>
@@ -257,9 +258,8 @@ export default async function Inbox({
 							<div>
 								{states[r.state][lang]}
 								<p>
-									{r.document?.status === "available"
-										? tr("CV verificato", "CV verified", "CV verificado")[lang]
-										: tr("CV da verificare", "Check CV", "Revisar CV")[lang]}
+									{tr("Allegati", "Attachments", "Documentos")[lang]} ·{" "}
+									{r.files.length}
 								</p>
 							</div>
 							→

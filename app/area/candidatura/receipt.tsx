@@ -1,12 +1,14 @@
 import { tr, type Language } from "@/lib/site";
 import { type Application, dateTime, states } from "@/lib/admissions/form";
-import { type User, records } from "@/lib/admissions/server";
+import { type User, records, applicationFiles } from "@/lib/admissions/server";
 import { Summary } from "./summary";
 export async function Receipt({
 	a,
 	lang,
 	user,
+	course,
 }: {
+	course: string;
 	a: Application;
 	lang: Language;
 	user: User;
@@ -78,8 +80,8 @@ export async function Receipt({
 				a={a.answers}
 				lang={lang}
 				accepted={a.declarations}
-				cv={a.cv}
-				filename={a.cv_name}
+				files={await applicationFiles(a.id, user.token)}
+				course={course}
 			/>
 		</div>
 	);
