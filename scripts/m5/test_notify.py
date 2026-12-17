@@ -4,6 +4,19 @@ import json
 import notify
 
 class NotificationTest(unittest.TestCase):
+    def test_workspace_relay(self):
+        mail = notify.message(dict(lang="it", event=1, application="test",
+                                   email="test@example.invalid", state="submitted"))
+        with patch("notify.smtplib.SMTP") as smtp:
+            notify.deliver(mail)
+            smtp.assert_called_once_with("smtp-relay.gmail.com", 587,
+                                         local_hostname="salutepediatricaglobale.it",
+                                         source_address=("0.0.0.0", 0), timeout=20)
+            connection = smtp.return_value.__enter__.return_value
+            connection.starttls.assert_called_once()
+            connection.send_message.assert_called_once_with(mail)
+            self.assertIn("info@salutepediatricaglobale.it", mail["From"])
+
     def test_delivery(self):
         for lang in notify.MESSAGES:
             for state in ("submitted", "review"):

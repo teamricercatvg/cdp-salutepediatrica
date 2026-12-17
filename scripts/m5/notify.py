@@ -48,7 +48,9 @@ def message(job):
     return mail
 
 def deliver(mail):
-    with smtplib.SMTP("smtp-relay.gmail.com", 587, local_hostname="salutepediatricaglobale.it", timeout=20) as client:
+    # Workspace authorizes the Netcup IPv4 only. Retain the DNS name for TLS verification.
+    with smtplib.SMTP("smtp-relay.gmail.com", 587, local_hostname="salutepediatricaglobale.it",
+                      source_address=("0.0.0.0", 0), timeout=20) as client:
         client.starttls(context=ssl.create_default_context())
         client.send_message(mail)
 
