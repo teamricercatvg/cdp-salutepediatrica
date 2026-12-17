@@ -27,11 +27,7 @@ export const closed = t(
 	"Applications closed",
 	"Solicitudes cerradas",
 );
-export const signup = t(
-	"Crea un account",
-	"Create an account",
-	"Crear una cuenta",
-);
+export const signup = t("Registrati", "Register", "Registrarse");
 export async function records<T>(
 	path: string,
 	token: string,

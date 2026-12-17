@@ -1,3 +1,4 @@
+import { windows } from "@/lib/admissions/server";
 import { Candidate } from "./candidate";
 import { tr, url } from "@/lib/site";
 import { Site } from "../_components/site";
@@ -31,6 +32,9 @@ export default async function Area({
 	const admin = user.roles.includes("admin"),
 		staff = admin || user.roles.includes("manager");
 	let entries: Entry[] = [];
+	const openCalls = staff
+		? (await windows()).filter((c) => c.active).length
+		: 0;
 	if (staff) {
 		const result = await backend(
 			"/rest/v1/rpc/staff_directory",
@@ -71,7 +75,11 @@ export default async function Area({
 					staff ? "account staff-area content" : "wrap account content"
 				}
 			>
-				<h1>{staff ? t.users : t.area}</h1>
+				<h1>
+					{staff
+						? tr("Pannello di gestione", "Dashboard", "Panel de gestión")[lang]
+						: t.area}
+				</h1>
 				{user.roles.some((r) => r !== "student") ? (
 					<p>
 						{user.email} · {user.roles.map((r) => t[r as Role]).join(", ")}
@@ -80,20 +88,74 @@ export default async function Area({
 					<Candidate user={user} lang={lang} />
 				)}
 				{staff && (
-					<div className="actions">
-						<a className="btn primary" href={url("/area/domande", lang)}>
-							{
-								tr(
-									"Domande di ammissione",
-									"Applications",
-									"Solicitudes de admisión",
-								)[lang]
-							}
-						</a>
+					<div className="cards staff-links">
+						<section className="stack">
+							<h2>{tr("Ammissioni", "Admissions", "Admisiones")[lang]}</h2>
+							<p>
+								{
+									tr(
+										"Corsi con candidature aperte",
+										"Courses accepting applications",
+										"Cursos con convocatoria abierta",
+									)[lang]
+								}{" "}
+								· {openCalls}/2
+							</p>
+							<a className="btn primary" href={url("/area/domande", lang)}>
+								{
+									tr(
+										"Domande di ammissione",
+										"Applications",
+										"Solicitudes de admisión",
+									)[lang]
+								}
+							</a>
+							<a
+								className="text-link"
+								href={url("/area/domande/anteprima", lang)}
+							>
+								{
+									tr(
+										"Anteprima del modulo",
+										"Application preview",
+										"Vista previa del formulario",
+									)[lang]
+								}
+							</a>
+						</section>
+						<section className="stack">
+							<h2>{t.users}</h2>
+							<p>
+								{
+									tr("Account attivi", "Active accounts", "Cuentas activas")[
+										lang
+									]
+								}{" "}
+								· {entries.filter((e) => e.person && e.roles.length).length} ·{" "}
+								{
+									tr(
+										"Inviti in attesa",
+										"Pending invitations",
+										"Invitaciones pendientes",
+									)[lang]
+								}{" "}
+								· {entries.filter((e) => !e.person && e.roles.length).length}
+							</p>
+							<a className="btn" href="#staff">
+								{
+									tr(
+										"Gestisci lo staff",
+										"Manage staff",
+										"Gestionar el personal",
+									)[lang]
+								}
+							</a>
+						</section>
 					</div>
 				)}
 				{staff && (
 					<>
+						<h2 id="staff">{t.users}</h2>
 						{q.status && (
 							<p role="status">{q.status === "done" ? t.done : t.failed}</p>
 						)}

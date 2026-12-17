@@ -3,9 +3,9 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 select no_plan();
 update admission_calls set enabled=false;
-select is(reserve_candidate('one@example.invalid','One','Test','en','net'),'closed','No registrations before opening');
+select is(reserve_candidate('one@example.invalid','One','Test','en','net'),'create','Registration allowed before opening');
 update admission_calls set enabled=true,version='v3',opens_at=now()-interval '1 day',closes_at=now()+interval '1 day';
-select is(reserve_candidate('one@example.invalid','One','Test','en','net'),'invite','Invite new account');
+select is(reserve_candidate('one@example.invalid','One','Test','en','net'),'skip','Opening a call never creates a duplicate');
 select is(reserve_candidate('one@example.invalid','One','Test','en','net'),'skip','Limit repeated email');
 insert into auth.users(id,email) values
  ('00000000-0000-4000-8000-000000000101','one@example.invalid'),

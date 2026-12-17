@@ -13,7 +13,10 @@ import {
 import { Receipt } from "../receipt";
 import { Editor } from "../editor";
 export const metadata = { robots: { index: false } };
-export default async function ApplicationPage({ params }: CourseRoute) {
+export default async function ApplicationPage({
+	params,
+	searchParams,
+}: CourseRoute & { searchParams: Promise<{ review?: string }> }) {
 	const user = await signedIn(),
 		lang = await language(),
 		course = findCourse((await params).corso);
@@ -50,6 +53,7 @@ export default async function ApplicationPage({ params }: CourseRoute) {
 				) : (
 					call && (
 						<Editor
+							reviewFirst={!!a && (await searchParams).review === "1"}
 							owner={user.id}
 							key={call.edition}
 							lang={lang}

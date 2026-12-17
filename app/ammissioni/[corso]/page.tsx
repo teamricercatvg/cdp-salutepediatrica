@@ -78,24 +78,11 @@ export default async function Call({ params }: CourseRoute) {
 										)[lang]
 									}
 								</p>
-								<div className="actions">
-									<a
-										className="btn primary"
-										href={
-											logged
-												? url("/area/candidatura/" + c.slug, lang)
-												: "/login?mode=register&lang=" + lang
-										}
-									>
-										{logged
-											? tr(
-													"Vai alla domanda",
-													"Open application",
-													"Abrir solicitud",
-												)[lang]
-											: signup[lang]}
+								{logged && (
+									<a className="btn primary" href={url("/area", lang)}>
+										{languages[lang].area}
 									</a>
-								</div>
+								)}
 							</>
 						)}
 					</div>
@@ -136,30 +123,50 @@ export default async function Call({ params }: CourseRoute) {
 			</div>
 			<NextStep
 				title={
-					tr(
-						"Hai già un account?",
-						"Already have an account?",
-						"¿Ya tienes una cuenta?",
-					)[lang]
+					logged
+						? languages[lang].area
+						: tr(
+								"Accedi o registrati",
+								"Sign in or register",
+								"Inicia sesión o regístrate",
+							)[lang]
 				}
 				actions={
 					<>
-						<a className="btn access" href={url("/login", lang)}>
-							{languages[lang].login}
-						</a>
+						{logged ? (
+							<a className="btn access" href={url("/area", lang)}>
+								{languages[lang].area}
+							</a>
+						) : (
+							<>
+								<a
+									className="btn primary"
+									href={"/login?mode=register&lang=" + lang}
+								>
+									{signup[lang]}
+								</a>
+								<a className="btn access" href={url("/login", lang)}>
+									{languages[lang].login}
+								</a>
+							</>
+						)}
 						<a className="text-link" href={url(coursePath(c), lang)}>
 							{tr("Torna al corso", "Back to course", "Volver al curso")[lang]}
 						</a>
 					</>
 				}
 			>
-				{
-					tr(
-						"L’accesso all’area riservata non avvia una candidatura.",
-						"Signing in to your account does not start an application.",
-						"Iniciar sesión en tu cuenta no inicia una solicitud.",
-					)[lang]
-				}
+				{logged
+					? tr(
+							"Consulta le tue candidature e le funzioni del tuo account.",
+							"View your applications and account options.",
+							"Consulta tus solicitudes y las opciones de tu cuenta.",
+						)[lang]
+					: tr(
+							"Se non hai un account, registrati con Google o con email e password. Conferma l’email per accedere. Potrai presentare la domanda quando il bando è aperto.",
+							"New here? Register with Google or with email and password. Confirm your email to sign in. You can apply when applications are open.",
+							"Si no tienes cuenta, regístrate con Google o con correo y contraseña. Confirma tu correo para acceder. Podrás presentar la solicitud cuando se abra la convocatoria.",
+						)[lang]}
 			</NextStep>
 		</Site>
 	);

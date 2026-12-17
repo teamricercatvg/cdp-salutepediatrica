@@ -22,7 +22,7 @@ documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo s
 
 ## M5 · Candidature
 
-Consultare [Ammissioni](docs/m5/AMMISSIONI.md) per il modulo v3, la procedura riservata di apertura, Google Identity Services, gli allegati condizionati dalle cittadinanze e le notifiche Netcup. M5 aggiunge due edizioni inizialmente chiuse. La registrazione dei candidati è gestita dal backend. Non abilitare la registrazione pubblica di Supabase. Il relay Google Workspace del dominio è configurato per Auth e per le notifiche di candidatura. I dati sintetici del test completo restano nell’istanza locale usa e getta.
+Consultare [Ammissioni](docs/m5/AMMISSIONI.md) per il modulo v3, la procedura riservata di apertura, Google Identity Services, gli allegati condizionati dalle cittadinanze e le notifiche Netcup. M5 aggiunge due edizioni inizialmente chiuse. La registrazione dei candidati è sempre disponibile sul sito con email e password o Google. Il backend abilita il profilo dopo la conferma tramite email. La compilazione richiede una finestra aperta. Non abilitare la registrazione pubblica di Supabase. Il relay Google Workspace del dominio è configurato per Auth e per le notifiche di candidatura. I dati sintetici del test completo restano nell’istanza locale usa e getta.
 
 ## Stack e distribuzione dei servizi
 
@@ -113,4 +113,4 @@ i componenti interessati dalle modifiche della sessione corrente.
 - Backup: `scripts/backup-server.sh`, installato sul server come `/usr/local/sbin/cdp-backup`; timer `cdp-backup.timer` ogni giorno alle 02:30 Europe/Rome, retention 14 giorni.
 - Il backup comprende cluster PostgreSQL fisico con WAL, dump logici, database Coolify, configurazione e Storage. Il ripristino fisico è stato verificato in un container isolato; consultare `INFRASTRUCTURE.md` prima di un recupero. Mai usare il database attivo per prove di ripristino.
 - M1 ha attivato la copia cifrata su Hetzner con una sola versione e verificato il recupero di database e Storage. Vedere la guida M1 per chiave e procedure.
-- Mailpit intercetta la posta di collaudo e un canale SMTP dedicato agli avvisi presidia i backup. Il mittente delle future comunicazioni agli studenti resta da configurare; flussi, ruoli e funzioni sono descritti nelle consegne M0, mentre schema SQL e implementazione appartengono alle milestone successive. Consultare il registro M0 per le conferme ancora necessarie. Non creare account studenti o dati di produzione per test.
+- Mailpit intercetta la posta di collaudo e un canale SMTP dedicato agli avvisi presidia i backup. Il mittente di accesso e candidatura è info@salutepediatricaglobale.it su Google Workspace. I flussi, ruoli e funzioni sono descritti nelle consegne M0, mentre schema SQL e implementazione appartengono alle milestone successive. Consultare il registro M0 per le conferme ancora necessarie. Non creare account studenti o dati di produzione per test.

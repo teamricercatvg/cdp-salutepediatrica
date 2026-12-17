@@ -562,8 +562,8 @@ export type Database = {
         }
         Returns: undefined
       }
-      google_candidate: {
-        Args: { address: string; subject: string }
+      google_account: {
+        Args: { address: string; authoritative: boolean; subject_id: string }
         Returns: string
       }
       manage_staff: {
@@ -579,6 +579,10 @@ export type Database = {
       record_admission_step: {
         Args: { expected: number; note: string; step: string; target: string }
         Returns: undefined
+      }
+      resend_registration: {
+        Args: { address: string; network: string }
+        Returns: boolean
       }
       reserve_candidate: {
         Args: {

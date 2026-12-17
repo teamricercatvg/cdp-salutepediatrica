@@ -43,3 +43,57 @@ test("Il login consente a Google solo l’origine HTTPS e protegge i link di att
 		).toHaveCount(0);
 	}
 });
+
+test("Registrazione sempre disponibile per i due corsi e dal login", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 320, height: 780 });
+	for (const path of [
+		"/ammissioni/medici",
+		"/ammissioni/infermieri",
+		"/login",
+	]) {
+		await page.goto(path + "?lang=it");
+		await page.getByRole("link", { name: "Registrati", exact: true }).click();
+		await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+			"Registrati",
+		);
+		await expect(page.locator("input[autocomplete=new-password]")).toHaveCount(
+			2,
+		);
+		for (const name of [
+			"firstName",
+			"lastName",
+			"password",
+			"confirm",
+			"email",
+		])
+			await expect(page.locator('input[name="' + name + '"]')).toHaveAttribute(
+				"required",
+				"",
+			);
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth),
+		).toBeLessThanOrEqual(320);
+	}
+	await page.getByRole("link", { name: "ES", exact: true }).click();
+	await expect(page.locator("h1")).toHaveText("Registrarse");
+	await page.getByRole("link", { name: "EN", exact: true }).click();
+	await expect(page.locator("h1")).toHaveText("Register");
+});
+test("La conferma non carica Google e non richiede una nuova password", async ({
+	page,
+}) => {
+	await page.goto("/login?type=signup&token=display-only");
+	await expect(
+		page.getByRole("button", { name: "Conferma email" }),
+	).toBeVisible();
+	await expect(page.locator("input[type=password]")).toHaveCount(0);
+	await expect(page.locator('script[src*="accounts.google.com"]')).toHaveCount(
+		0,
+	);
+	await expect(page.locator("meta[name=referrer]")).toHaveAttribute(
+		"content",
+		"no-referrer",
+	);
+});

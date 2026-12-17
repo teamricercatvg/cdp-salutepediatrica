@@ -68,12 +68,20 @@ const login = async (address) => {
 	await expect(page).toHaveURL(/\/area\?/);
 };
 try {
+	sql("update admission_calls set enabled=false");
 	await page.goto("/ammissioni/" + slug + "?lang=it");
-	await page.getByRole("link", { name: "Crea un account" }).click();
+	await page.getByRole("link", { name: "Registrati" }).click();
 	await fill("firstName", "Sofía María");
 	await fill("lastName", "Esempio");
 	await fill("email", email);
-	await btn("Invia link di verifica").click();
+	await fill("password", password);
+	await fill("confirm", password + "bad");
+	await btn("Registrati").click();
+
+	assert.equal(await field("confirm").evaluate((e) => e.validity.valid), false);
+	await fill("confirm", password);
+	await screenshot("registration");
+	await btn("Registrati").click();
 	await expect(page.getByRole("status")).toContainText("Controlla la posta");
 	const list = await (await fetch(mail + "/messages")).json();
 	const msg = list.messages.find((m) =>
@@ -81,7 +89,8 @@ try {
 	);
 	assert(msg, "verification missing");
 	const html = (await (await fetch(mail + "/message/" + msg.ID)).json()).HTML;
-	const hash = html.match(/[?&]token=([^"&\s]+)/)?.[1];
+	assert(html.includes("type=signup") && html.includes("lang=it"));
+	const hash = html.replaceAll("&amp;", "&").match(/[?&]token=([^"&\s]+)/)?.[1];
 	assert(hash, "missing hash");
 	assert.equal(
 		sql(
@@ -91,15 +100,30 @@ try {
 		),
 		"0",
 	);
-	await page.goto(
-		"/login?type=invite&lang=it&token=" + encodeURIComponent(hash),
-	);
+	await page.goto("/login?lang=it");
+	await fill("email", email);
 	await fill("password", password);
-	await fill("confirm", password);
-	await btn("Scegli la password").click();
-	await expect(page.getByRole("status")).toContainText("Password salvata");
+	await btn("Accedi").click();
+	await expect(page.getByRole("status")).toContainText("Controlla la posta");
+	const verification =
+		"/login?type=signup&lang=it&token=" + encodeURIComponent(hash);
+	await page.goto(verification);
+	await expect(field("password")).toHaveCount(0);
+	await expect(page.locator("main input:not([type=hidden])")).toHaveCount(0);
+	await btn("Conferma email").click();
+	await expect(page.getByRole("status")).toContainText("Email confermata");
+	await page.goto(verification);
+	await btn("Conferma email").click();
+	await expect(page.getByRole("status")).toContainText("Link scaduto");
 	await login(email);
-	console.log("Verified, password login passed");
+	await expect(page.getByText("Candidature chiuse")).toHaveCount(2);
+	await expect(page.locator('a[href*="/area/candidatura/"]')).toHaveCount(0);
+	sql("update admission_calls set enabled=true");
+	await page.reload();
+	await expect(page.getByText("Inizia la domanda")).toHaveCount(2);
+	console.log(
+		"Closed-window registration, unverified login rejection, activation, replay and access passed",
+	);
 	await page.locator('a[href*="/area/candidatura/' + slug + '"]').click();
 	await expect(field("firstName")).toHaveValue("Sofía María");
 	await fill("birthCity", "San Salvador");
@@ -265,6 +289,9 @@ try {
 		console.log("Blocked until final letter passed verification", slug, nr);
 	}
 	await expect(btn("Confirm and submit")).toBeEnabled({ timeout: 20000 });
+	await page.goto("/area?lang=en");
+	await page.getByRole("link", { name: "Review and submit" }).click();
+	await expect(btn("Confirm and submit")).toBeEnabled();
 	await screenshot("review");
 	await btn("Confirm and submit").click();
 	await btn("Return to review").click();
@@ -311,6 +338,11 @@ try {
 			"','manager')",
 	);
 	await login(staff);
+	await expect(page.locator("h1")).toHaveText("Pannello di gestione");
+	await expect(
+		page.getByRole("link", { name: "Domande di ammissione", exact: true }),
+	).toBeVisible();
+	await screenshot("staff");
 	await page.goto("/area/domande/anteprima?lang=it");
 	await expect(page.locator("main input[type=file]")).toBeDisabled();
 	await expect(page.locator("main form")).toHaveCount(0);

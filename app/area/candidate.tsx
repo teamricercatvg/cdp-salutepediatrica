@@ -2,13 +2,19 @@ import { courses } from "@/lib/courses";
 import { type Language, url, tr } from "@/lib/site";
 import {
 	records,
+	applicationFiles,
 	identity,
 	ownApplications,
 	windows,
 	closed,
 	type User,
 } from "@/lib/admissions/server";
-import { dateTime, states } from "@/lib/admissions/form";
+import {
+	dateTime,
+	states,
+	issues,
+	missingAttachments,
+} from "@/lib/admissions/form";
 import { languages } from "@/lib/access-copy";
 
 export async function Candidate({
@@ -32,6 +38,30 @@ export async function Candidate({
 			user.token,
 		),
 	]);
+	const ready = new Set(
+		await Promise.all(
+			applications
+				.filter(
+					(a) =>
+						!a.submitted_at &&
+						!issues(a.answers).length &&
+						calls.some(
+							(c) =>
+								c.active &&
+								c.edition === a.edition &&
+								a.call_version === c.version,
+						),
+				)
+				.map(async (a) =>
+					missingAttachments(
+						a.answers,
+						await applicationFiles(a.id, user.token),
+					).length === 0
+						? a.id
+						: null,
+				),
+		),
+	);
 	return (
 		<div className="stack m5">
 			<p>
@@ -40,6 +70,17 @@ export async function Candidate({
 				{user.email}
 			</p>
 			<h2>{languages[lang].application}</h2>
+			{!calls.length && !applications.length && !enrolments.length && (
+				<p className="m5-bar">
+					{
+						tr(
+							"Il tuo account è attivo. Le date di apertura dei corsi sono da confermare. Quando si apriranno le candidature potrai iniziare da qui.",
+							"Your account is active. Opening dates are yet to be confirmed. When applications open you can start here.",
+							"Tu cuenta está activa. Las fechas de apertura están pendientes de confirmación. Cuando se abra la convocatoria podrás empezar aquí.",
+						)[lang]
+					}
+				</p>
+			)}
 			<div className="cards">
 				{courses.map((course) => {
 					const ed = editions.find((e) => e.slug === course.slug);
@@ -47,6 +88,7 @@ export async function Candidate({
 						a = applications.find((a) => a.edition === ed?.edition);
 					const enrolled = enrolments.some((e) => e.edition === ed?.edition);
 					const start = "/area/candidatura/" + course.slug;
+					const canSubmit = a && ready.has(a.id);
 					return (
 						<section className="card stack" key={course.slug}>
 							<p className="eyebrow">{course.short[lang]} · 2026/2027</p>
@@ -91,20 +133,29 @@ export async function Candidate({
 										</p>
 									)}
 									{(a || (call?.active && !enrolled)) && (
-										<a href={url(start, lang)} className="btn primary">
+										<a
+											href={url(start, lang) + (canSubmit ? "&review=1" : "")}
+											className="btn primary"
+										>
 											{!call?.active
 												? tr("Vedi bozza", "View draft", "Ver borrador")[lang]
-												: a
+												: canSubmit
 													? tr(
-															"Riprendi la bozza",
-															"Resume draft",
-															"Retomar borrador",
+															"Rivedi e invia",
+															"Review and submit",
+															"Revisar y enviar",
 														)[lang]
-													: tr(
-															"Inizia la domanda",
-															"Start application",
-															"Iniciar solicitud",
-														)[lang]}
+													: a
+														? tr(
+																"Riprendi la bozza",
+																"Resume draft",
+																"Retomar borrador",
+															)[lang]
+														: tr(
+																"Inizia la domanda",
+																"Start application",
+																"Iniciar solicitud",
+															)[lang]}
 										</a>
 									)}
 								</>

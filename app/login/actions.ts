@@ -1,7 +1,13 @@
 "use server";
-import { createHash } from "node:crypto";
+import {
+	register,
+	resendRegistration,
+	validAddress,
+	validName,
+} from "@/lib/admissions/registration";
+import { locale } from "@/lib/access-copy";
 import { setSession } from "@/lib/admissions/session";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { backend, session } from "../../lib/access";
 
@@ -10,59 +16,51 @@ function value(data: FormData, key: string) {
 }
 export async function submit(data: FormData) {
 	const mode = value(data, "mode"),
-		email = value(data, "email").trim(),
+		email = value(data, "email").trim().toLowerCase(),
 		password = value(data, "password");
-	const lang = ["en", "es"].includes(value(data, "lang"))
-		? value(data, "lang")
-		: "it";
+	const lang = locale(value(data, "lang"));
 	const base = "/login?lang=" + lang;
 	if (mode === "register") {
 		const first = value(data, "firstName").trim(),
 			last = value(data, "lastName").trim();
-		if (
-			!first ||
-			!last ||
-			first.length > 100 ||
-			last.length > 100 ||
-			email.length > 254 ||
-			!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)
-		)
+		if (!validName(first) || !validName(last) || !validAddress(email))
 			redirect(base + "&mode=register&status=error");
-		const h = await headers();
-		const network = createHash("sha256")
-			.update(
-				h.get("x-vercel-forwarded-for")?.split(",")[0] ||
-					h.get("x-real-ip") ||
-					"local",
-			)
-			.digest("hex");
-		const reservation = await backend(
-			"/rest/v1/rpc/reserve_candidate",
-			{
-				address: email.toLowerCase(),
-				given_name: first,
-				family_name: last,
-				lang,
-				network,
-			},
-			undefined,
-			true,
+		if (
+			password.length < 12 ||
+			Buffer.byteLength(password) > 72 ||
+			password !== value(data, "confirm")
+		)
+			redirect(base + "&mode=register&status=password");
+		const sent = await register({ first, last, email, lang, password }).catch(
+			() => false,
 		);
-		const action = reservation.ok ? await reservation.json() : "closed";
-		if (action === "closed") redirect(base + "&status=error");
-		if (action === "invite" || action === "recover") {
-			const mail =
-				action === "invite"
-					? await backend(
-							"/auth/v1/invite",
-							{ email: email.toLowerCase(), data: { language: lang } },
-							undefined,
-							true,
-						)
-					: await backend("/auth/v1/recover", { email });
-			if (!mail.ok) redirect(base + "&mode=register&status=error");
-		}
-		redirect(base + "&status=verify");
+		redirect(
+			base + (sent ? "&status=verify" : "&mode=resend&status=mailError"),
+		);
+	}
+	if (mode === "resend") {
+		if (!validAddress(email)) redirect(base + "&mode=resend&status=error");
+		const ok = await resendRegistration(email).catch(() => false);
+		redirect(base + (ok ? "&status=verify" : "&mode=resend&status=mailError"));
+	}
+	if (mode === "confirm") {
+		const token = value(data, "token");
+		if (!/^[a-zA-Z0-9_-]{32,160}$/.test(token))
+			redirect(base + "&mode=resend&status=invalidLink");
+		const verified = await backend("/auth/v1/verify", {
+			type: "signup",
+			token_hash: token,
+		});
+		if (!verified.ok) redirect(base + "&mode=resend&status=invalidLink");
+		const grant = await verified.json();
+		if (
+			!grant.user?.email_confirmed_at ||
+			!grant.user?.app_metadata?.cdp_signup
+		)
+			redirect(base + "&status=error");
+		// Never establish a browser session by simply following a confirmation email.
+		await backend("/auth/v1/logout?scope=local", {}, grant.access_token);
+		redirect(base + "&status=confirmed");
 	}
 	if (mode === "recover") {
 		await backend("/auth/v1/recover", { email });
@@ -103,7 +101,12 @@ export async function submit(data: FormData) {
 		email,
 		password,
 	});
-	if (!result.ok) redirect(base + "&status=error");
+	if (!result.ok) {
+		const failure = await result.json().catch(() => ({}));
+		if (failure.error_code === "email_not_confirmed")
+			redirect(base + "&status=verify");
+		redirect(base + "&status=error");
+	}
 	const grant = await result.json();
 	if (!grant.user?.email_confirmed_at) redirect(base + "&status=error");
 	await setSession(grant);

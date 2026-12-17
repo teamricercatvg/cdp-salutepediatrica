@@ -103,6 +103,7 @@ function changeAnswer(old: Answers, key: string, value: Answers[string]) {
 	return next;
 }
 type Props = {
+	reviewFirst: boolean;
 	owner: string;
 	application?: Application;
 	initial: Answers;
@@ -112,6 +113,7 @@ type Props = {
 	email: string;
 };
 export function Editor({
+	reviewFirst,
 	owner,
 	application: a,
 	initial,
@@ -120,7 +122,7 @@ export function Editor({
 	call,
 	email,
 }: Props) {
-	const [step, setStep] = useState(0),
+	const [step, setStep] = useState(reviewFirst ? 5 : 0),
 		[busy, setBusy] = useState(false),
 		[error, setError] = useState(""),
 		[progress, setProgress] = useState<number | null>(null);

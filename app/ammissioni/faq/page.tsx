@@ -12,6 +12,18 @@ const path = "/ammissioni/faq";
 const questions = [
 	[
 		tr(
+			"Come creo un account?",
+			"How do I create an account?",
+			"¿Cómo creo una cuenta?",
+		),
+		tr(
+			"Scegli Registrati nella pagina di accesso. Usa Google oppure inserisci nome, cognome, email e due volte la password. Apri il messaggio di info@salutepediatricaglobale.it e conferma l’indirizzo sul sito. Puoi registrarti anche a candidature chiuse.",
+			"Select Register on the sign-in page. Use Google or enter your first name, surname, email and password twice. Open the message from info@salutepediatricaglobale.it and confirm your address on the site. Registration is available even when applications are closed.",
+			"Elige Registrarse en la página de acceso. Usa Google o introduce tu nombre, apellidos, correo y contraseña dos veces. Abre el mensaje de info@salutepediatricaglobale.it y confirma tu correo en el sitio. Puedes registrarte aunque las solicitudes estén cerradas.",
+		),
+	],
+	[
+		tr(
 			"Quale percorso scelgo?",
 			"Which course should I choose?",
 			"¿Qué curso elijo?",

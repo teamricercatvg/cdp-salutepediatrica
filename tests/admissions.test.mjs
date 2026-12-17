@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPair, SignJWT } from "jose";
-import { verifyGmail } from "../lib/admissions/google.mjs";
+import { verifyGoogle } from "../lib/admissions/google.mjs";
 import {
 	countries,
 	cleanAnswers,
@@ -106,21 +106,48 @@ test("M5 · Google signature, issuer, audience, nonce and verified Gmail address
 			.setExpirationTime("2m")
 			.sign(privateKey);
 	const check = async (values) =>
-		verifyGmail(await sign(values), publicKey, "cdp", "unique");
+		verifyGoogle(await sign(values), publicKey, "cdp", "unique");
 	assert.deepEqual(await check({}), {
 		address: "candidate@gmail.com",
 		subject: "example",
+		authoritative: true,
+		first: "",
+		last: "",
 	});
+	assert.deepEqual(
+		await check({
+			email: "User@example.invalid",
+			hd: "example.invalid",
+			given_name: "Ana",
+			family_name: "Ruiz",
+		}),
+		{
+			address: "user@example.invalid",
+			subject: "example",
+			authoritative: true,
+			first: "Ana",
+			last: "Ruiz",
+		},
+	);
+	assert.equal(
+		(await check({ email: "third@example.invalid" })).authoritative,
+		false,
+	);
+	assert.equal(
+		(await check({ email: "third@example.invalid", hd: "other.invalid" }))
+			.authoritative,
+		false,
+	);
 	for (const p of [
 		{ nonce: "wrong" },
 		{ email_verified: false },
-		{ email: "candidate@example.invalid" },
+		{ email: "invalid" },
 	])
 		assert.equal(await check(p), null);
 	for (const p of [{ iss: "other" }, { aud: "other" }])
 		await assert.rejects(check(p));
 	await assert.rejects(
-		verifyGmail(
+		verifyGoogle(
 			await sign({}),
 			(await generateKeyPair("RS256")).publicKey,
 			"cdp",

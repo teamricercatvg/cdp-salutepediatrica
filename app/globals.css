@@ -959,3 +959,56 @@ dd {
 		max-height: none;
 	}
 }
+
+.signin > *,
+.registration-names > *,
+.signin .card > * {
+	min-width: 0;
+}
+.registration-names {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+.signin .account small {
+	color: var(--muted);
+	font-weight: 400;
+}
+.signin .google-entry,
+.auth-alternative {
+	width: 100%;
+	display: grid;
+	justify-items: center;
+	gap: 12px;
+}
+.auth-alternative {
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+.auth-alternative::before,
+.auth-alternative::after {
+	content: "";
+	width: 100%;
+	height: 1px;
+	background: var(--line);
+}
+@media (max-width: 520px) {
+	.registration-names {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.staff-area .staff-links {
+	margin-bottom: 28px;
+}
+.staff-area .staff-links section {
+	margin: 0;
+	padding: 24px;
+}
+.staff-links :is(h2, p) {
+	margin: 0;
+}
+#staff {
+	scroll-margin-top: 136px;
+}
