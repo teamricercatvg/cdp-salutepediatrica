@@ -5,10 +5,23 @@ import { Site } from "../_components/site";
 import { language, tr, url, nav } from "@/lib/site";
 import { languages } from "../../lib/access-copy";
 import { submit } from "./actions";
-export const metadata = {
-	referrer: "no-referrer" as const,
-	robots: { index: false },
-};
+export async function generateMetadata({
+	searchParams,
+}: {
+	searchParams: Promise<Record<string, string>>;
+}) {
+	const q = await searchParams;
+	// GIS checks the HTTPS origin. Never disclose a verification or recovery URL.
+	const google =
+		process.env.GOOGLE_CLIENT_ID &&
+		!q.token &&
+		q.mode !== "recover" &&
+		q.mode !== "register";
+	return {
+		referrer: google ? ("strict-origin" as const) : ("no-referrer" as const),
+		robots: { index: false },
+	};
+}
 export default async function Login({
 	searchParams,
 }: {
@@ -171,9 +184,14 @@ export default async function Login({
 								: title}
 						</button>
 					</form>
-					{mode === "login" && !register && process.env.GOOGLE_CLIENT_ID && (
-						<GoogleButton clientId={process.env.GOOGLE_CLIENT_ID} lang={lang} />
-					)}
+					{mode === "login" &&
+						q.mode !== "register" &&
+						process.env.GOOGLE_CLIENT_ID && (
+							<GoogleButton
+								clientId={process.env.GOOGLE_CLIENT_ID}
+								lang={lang}
+							/>
+						)}
 					{mode === "login" && !register && active && (
 						<a className="btn" href={"/login?mode=register&lang=" + lang}>
 							{signup[lang]}

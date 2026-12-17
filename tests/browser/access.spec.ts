@@ -21,3 +21,25 @@ test("Il link di invito mostra la scelta della password senza consumarlo", async
 		"new-password",
 	);
 });
+
+test("Il login consente a Google solo l’origine HTTPS e protegge i link di attivazione", async ({
+	page,
+}) => {
+	await page.goto("/login");
+	const meta = page.locator('meta[name="referrer"]');
+	await expect(meta).toHaveAttribute(
+		"content",
+		process.env.GOOGLE_CLIENT_ID ? "strict-origin" : "no-referrer",
+	);
+	for (const path of [
+		"/login?type=invite&token=test-only",
+		"/login?type=recovery&token=test-only",
+		"/login?mode=recover",
+	]) {
+		await page.goto(path);
+		await expect(meta).toHaveAttribute("content", "no-referrer");
+		await expect(
+			page.locator('script[src*="accounts.google.com"]'),
+		).toHaveCount(0);
+	}
+});
