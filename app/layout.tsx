@@ -1,11 +1,21 @@
-import type { Metadata } from 'next';
-import './globals.css';
+import type { Metadata } from "next";
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/dm-sans";
+import "./globals.css";
+import { language } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: 'Salute Pediatrica Globale | Tor Vergata',
-  description: 'Il nuovo sito dei corsi di perfezionamento di Tor Vergata sulla salute pediatrica globale, dedicati a medici e infermieri. Sito in preparazione.',
+	metadataBase: new URL("https://www.salutepediatricaglobale.it"),
+	title: "Salute pediatrica globale | Tor Vergata",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="it"><body>{children}</body></html>;
+export default async function RootLayout({
+	children,
+}: Readonly<{ children: React.ReactNode }>) {
+	const lang = await language();
+	return (
+		<html lang={lang}>
+			<body>{children}</body>
+		</html>
+	);
 }

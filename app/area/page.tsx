@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Site } from "../_components/site";
 import { redirect } from "next/navigation";
 import { backend, session } from "../../lib/access";
 import { languages, locale } from "../../lib/access-copy";
@@ -6,6 +6,9 @@ import { logout } from "../login/actions";
 import { InviteDialog } from "./invite-dialog";
 import { manage } from "./actions";
 import { Directory, type Entry, type Role } from "./directory";
+
+export const metadata = { robots: { index: false } };
+
 export default async function Area({
 	searchParams,
 }: {
@@ -60,75 +63,81 @@ export default async function Area({
 		? await candidates.json()
 		: [];
 	return (
-		<main lang={lang} className={staff ? "account staff-area" : "account"}>
-			<Link href="/">Tor Vergata · Salute Pediatrica Globale</Link>
-			<nav>
-				{Object.keys(languages).map((l) => (
-					<Link key={l} href={"/area?lang=" + l}>
-						{l.toUpperCase()}
-					</Link>
-				))}
-			</nav>
-			<h1>{staff ? t.users : t.area}</h1>
-			<p>
-				{user.email} ·{" "}
-				{user.roles.map((r) => t[r as Role]).join(", ") || t.denied}
-			</p>
-			<form action={logout}>
-				<button type="submit">{t.logout}</button>
-			</form>
-			{applications.length > 0 && (
-				<section>
-					<h2>{t.application}</h2>
-					{applications.map((a) => (
-						<p key={a.id}>{a.id}</p>
-					))}
-				</section>
-			)}
-			{staff && (
-				<>
-					{q.status && (
-						<p role="status">{q.status === "done" ? t.done : t.failed}</p>
-					)}
-					<InviteDialog
-						title={t.invite}
-						cancel={{ it: "Annulla", en: "Cancel", es: "Cancelar" }[lang]}
-					>
-						<form className="invite-form" action={manage}>
-							{language}
-							<label>
-								{t.name}
-								<input name="name" required maxLength={160} />
-							</label>
-							<label>
-								Email
-								<input name="email" type="email" required maxLength={254} />
-							</label>
-							<label>
-								{t.language}
-								<select name="language" defaultValue={lang}>
-									<option value="it">Italiano</option>
-									<option value="en">English</option>
-									<option value="es">Español</option>
-								</select>
-							</label>
-							<label>
-								{t.role}
-								<select name="role">{options}</select>
-							</label>
-							<button type="submit" name="operation" value="invite">
-								{t.invite}
-							</button>
-						</form>
-					</InviteDialog>
-					<Directory
-						entries={entries}
-						lang={lang}
-						admin={admin}
-						email={user.email}
-					/>
-				</>
-			)}
-		</main>
+		<Site
+			lang={lang}
+			path="/area"
+			accountAction={
+				<form action={logout}>
+					<button className="btn access" type="submit">
+						{t.logout}
+					</button>
+				</form>
+			}
+		>
+			<div
+				className={
+					staff ? "account staff-area content" : "wrap account content"
+				}
+			>
+				<h1>{staff ? t.users : t.area}</h1>
+				<p>
+					{user.email} ·{" "}
+					{user.roles.map((r) => t[r as Role]).join(", ") || t.denied}
+				</p>
+
+				{applications.length > 0 && (
+					<section>
+						<h2>{t.application}</h2>
+						{applications.map((a) => (
+							<p key={a.id}>{a.id}</p>
+						))}
+					</section>
+				)}
+				{staff && (
+					<>
+						{q.status && (
+							<p role="status">{q.status === "done" ? t.done : t.failed}</p>
+						)}
+						<InviteDialog
+							title={t.invite}
+							cancel={{ it: "Annulla", en: "Cancel", es: "Cancelar" }[lang]}
+						>
+							<form className="invite-form" action={manage}>
+								{language}
+								<label>
+									{t.name}
+									<input name="name" required maxLength={160} />
+								</label>
+								<label>
+									Email
+									<input name="email" type="email" required maxLength={254} />
+								</label>
+								<label>
+									{t.language}
+									<select name="language" defaultValue={lang}>
+										<option value="it">Italiano</option>
+										<option value="en">English</option>
+										<option value="es">Español</option>
+									</select>
+								</label>
+								<label>
+									{t.role}
+									<select name="role">{options}</select>
+								</label>
+								<button type="submit" name="operation" value="invite">
+									{t.invite}
+								</button>
+							</form>
+						</InviteDialog>
+						<Directory
+							entries={entries}
+							lang={lang}
+							admin={admin}
+							email={user.email}
+						/>
+					</>
+				)}
+			</div>
+		</Site>
 	);
 }

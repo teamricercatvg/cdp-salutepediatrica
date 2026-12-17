@@ -1,12 +1,12 @@
 # CDP Salute Pediatrica Globale
 
-Pagina provvisoria dei corsi di perfezionamento sulla salute pediatrica globale
+Sito pubblico e area riservata dei corsi di perfezionamento sulla salute pediatrica globale
 dell’Università degli Studi di Roma Tor Vergata, per medici e infermieri.
 Lo sviluppo avviene su main, direttamente sul backend di produzione. Consultare la [guida M2](docs/m2/SCHEMA_E_FILE.md) per schema, migrazioni e file e la [guida M1](docs/m1/OPERATIVITA.md) per backup e ripristino.
 
 Sito pubblico: https://www.salutepediatricaglobale.it
 
-## Sviluppo della pagina
+## Sviluppo del sito
 
 ```bash
 npm ci
@@ -14,8 +14,7 @@ npm ci
 npm run dev
 ```
 
-`npm run build` verifica e compila la versione di produzione. La pagina è statica
-e non richiede credenziali Supabase.
+`npm run build` verifica e compila la versione di produzione. Le pagine informative nelle tre lingue non richiedono credenziali Supabase. Consultare la [guida M4](docs/m4/SITO_E_COMPONENTI.md) per la navigazione, il catalogo indicativo e i controlli di rilascio.
 
 Stack: Next.js, React, Supabase self-hosted su Netcup con Coolify, GitHub e Vercel.
 

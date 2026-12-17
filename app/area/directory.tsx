@@ -27,6 +27,7 @@ const copy = {
 		none: "Nessun utente corrisponde ai filtri.",
 		title: "Utenti",
 		self: "Il tuo account",
+		scroll: "Scorri la tabella verso destra per vedere ruoli e azioni.",
 	},
 	en: {
 		status: "Status",
@@ -35,6 +36,7 @@ const copy = {
 		none: "No users match the filters.",
 		title: "Users",
 		self: "Your account",
+		scroll: "Scroll the table to the right for roles and actions.",
 	},
 	es: {
 		status: "Estado",
@@ -43,6 +45,7 @@ const copy = {
 		none: "Ningún usuario coincide con los filtros.",
 		title: "Usuarios",
 		self: "Tu cuenta",
+		scroll: "Desplaza la tabla hacia la derecha para ver roles y acciones.",
 	},
 };
 const languageNames: Record<string, string> = {
@@ -131,6 +134,7 @@ export function Directory({
 	return (
 		<section>
 			<h2>{c.title}</h2>
+			<p className="scroll-hint">{c.scroll}</p>
 			<div className="directory-scroll">
 				<table className="directory" aria-label={c.title}>
 					<thead>

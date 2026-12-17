@@ -2,17 +2,17 @@
 
 ## Scopo e fonti di verità
 
-Il progetto ospiterà il sito e il gestionale degli studenti iscritti ai corsi di
+Il progetto ospita il sito e il gestionale degli studenti iscritti ai corsi di
 perfezionamento di Tor Vergata sulla salute pediatrica globale, per medici e
-infermieri. Al 5 settembre 2026 è pubblicata soltanto una pagina «work in progress».
+infermieri. La prima consegna M4 sostituisce la pagina provvisoria.
 I requisiti del gestionale sono stati raccolti in M0 il 22 settembre 2026:
 leggere `PIANO_DI_LAVORO.md` e `docs/m0/SPECIFICHE_FUNZIONALI.md`, con il relativo
 registro `docs/m0/FONTI_E_DECISIONI.md`, prima dell'implementazione. Sono previsti
 cinque ruoli distinti (studente, docente, tutor, manager, admin), interfaccia IT/EN/ES
 e soltanto il percorso standard; uditori e singoli insegnamenti sono rinviati.
-Il bando definitivo non è ancora disponibile: distinguere configurazioni preparatorie,
+Il bando generale 2026/27 è pubblicato. Per i due corsi restano da confermare le condizioni di apertura. Occorre distinguere configurazioni preparatorie,
 decisioni progettuali e conferme istituzionali pendenti. M0 è completata sul piano
-documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 introduce schema, autorizzazioni e file privati. [Guida M2](docs/m2/SCHEMA_E_FILE.md). Lavorare su main e direttamente in produzione. Il vecchio stack remoto di collaudo è fermo. M3 introduce login, inviti e gestione staff in produzione. [Guida M3](docs/m3/ACCESSI.md). M4 è la prossima milestone.
+documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo stato corrente vedere [la guida M1](docs/m1/OPERATIVITA.md). M2 introduce schema, autorizzazioni e file privati. [Guida M2](docs/m2/SCHEMA_E_FILE.md). Lavorare su main e direttamente in produzione. Il vecchio stack remoto di collaudo è fermo. M3 introduce login, inviti e gestione staff in produzione. [Guida M3](docs/m3/ACCESSI.md). M4 è in corso. Consultare [Sito e componenti](docs/m4/SITO_E_COMPONENTI.md) per il primo rilascio, i programmi indicativi e le verifiche pendenti.
 
 - Checkout: `/Users/stefanolaptop/Documents/codex_new/cdp-software`.
 - Repository pubblica: `https://github.com/teamricercatvg/cdp-salutepediatrica`, branch `main`.
@@ -24,8 +24,8 @@ documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo s
 
 | Componente | Tecnologia e collocazione |
 | --- | --- |
-| Frontend | Next.js 16.3.4, React/React DOM 19.2.8, TypeScript, App Router nella cartella `app/` |
-| Interfaccia attuale | CSS in `app/globals.css`, SVG decorativo inline; nessuna libreria UI o Tailwind configurata |
+| Frontend | Next.js 16.4.5, React/React DOM 19.2.8, TypeScript, App Router nella cartella `app/` |
+| Interfaccia attuale | Componenti React in `app/_components/`, CSS in `app/globals.css`, Manrope e DM Sans locali |
 | Hosting sito | Vercel, progetto `cdp-salutepediatrica`, piano Hobby; deploy automatici da GitHub |
 | Backend | Supabase self-hosted su Netcup, gestito da Coolify e Docker Compose; nessun progetto Supabase Cloud |
 | Database | PostgreSQL 15, immagine `supabase/postgres:15.8.1.085` |
@@ -36,7 +36,7 @@ documentale; M1 ha predisposto gli ambienti e la continuità operativa. Per lo s
 
 Il frontend gira su **Vercel**; **Netcup ospita Coolify e Supabase**.
 Non creare un secondo backend cloud o spostare il frontend su Coolify implicitamente.
-La pagina provvisoria è statica e non usa ancora il database.
+Il sito informativo usa i contenuti in `lib/courses.ts` e `lib/site.ts`. L’area riservata usa Supabase. Non attivare le candidature tramite una modifica grafica.
 
 ## Account e indirizzi
 

@@ -1,0 +1,111 @@
+import { Intro, NextStep, Site, Trail } from "@/app/_components/site";
+import {
+	type CourseRoute,
+	findCourse,
+	coursePath,
+	admissionPath,
+} from "@/lib/courses";
+import {
+	language,
+	labels,
+	tr,
+	pageMeta,
+	nav,
+	url,
+	university,
+} from "@/lib/site";
+import { languages } from "@/lib/access-copy";
+
+export async function generateMetadata({ params }: CourseRoute) {
+	const c = findCourse((await params).corso);
+	return pageMeta(
+		admissionPath(c),
+		tr(
+			`Ammissioni · ${c.short.it}`,
+			`Admissions · ${c.short.en}`,
+			`Admisiones · ${c.short.es}`,
+		),
+		labels.status,
+	);
+}
+export default async function Call({ params }: CourseRoute) {
+	const lang = await language(),
+		c = findCourse((await params).corso);
+	return (
+		<Site path={admissionPath(c)} lang={lang}>
+			<Trail
+				lang={lang}
+				items={[[nav["/ammissioni"][lang], "/ammissioni"], [c.short[lang]]]}
+			/>
+			<Intro
+				title={labels.openCall[lang]}
+				tag={`${c.name[lang]} / 2026–27`}
+				tone={c.slug}
+			>
+				<p className="lead">{c.title[lang]}</p>
+			</Intro>
+			<div className="wrap content stack">
+				<h2>{labels.apply[lang]}</h2>
+				<p className="lead">
+					{
+						tr(
+							"Il bando di Ateneo 2026/27 è pubblicato. Per questo corso attendiamo la conferma delle date e delle modalità di candidatura. Al momento non puoi inviare la domanda da questo sito.",
+							"The university has published the 2026/27 call. Application dates and instructions for this course are awaiting confirmation. You cannot currently apply through this site.",
+							"La Universidad ha publicado la convocatoria 2026/27. Las fechas y el procedimiento para este curso están pendientes de confirmación. Por ahora no se pueden enviar solicitudes desde este sitio.",
+						)[lang]
+					}
+				</p>
+				<p>
+					{
+						tr(
+							"Consulta la scheda del corso per i requisiti e l’Allegato 2 del bando per scadenze e importi.",
+							"See the course page for entry requirements and Annex 2 of the call for deadlines and fees.",
+							"Consulta la ficha del curso para los requisitos y el anexo 2 de la convocatoria para los plazos e importes.",
+						)[lang]
+					}
+				</p>
+				<div className="actions">
+					<a className="btn primary" href={university.bando}>
+						{labels.call[lang]}
+					</a>
+					<a className="btn" href={c.sheet}>
+						{labels.sheet[lang]}
+					</a>
+					<a className="text-link" href={url("/ammissioni/faq", lang)}>
+						{labels.faq[lang]}
+					</a>
+					<a className="text-link" href={url("/contatti", lang)}>
+						{nav["/contatti"][lang]}
+					</a>
+				</div>
+			</div>
+			<NextStep
+				title={
+					tr(
+						"Hai già un account?",
+						"Already have an account?",
+						"¿Ya tienes una cuenta?",
+					)[lang]
+				}
+				actions={
+					<>
+						<a className="btn access" href={url("/login", lang)}>
+							{languages[lang].login}
+						</a>
+						<a className="text-link" href={url(coursePath(c), lang)}>
+							{tr("Torna al corso", "Back to course", "Volver al curso")[lang]}
+						</a>
+					</>
+				}
+			>
+				{
+					tr(
+						"L’accesso all’area riservata non avvia una candidatura.",
+						"Signing in to your account does not start an application.",
+						"Iniciar sesión en tu cuenta no inicia una solicitud.",
+					)[lang]
+				}
+			</NextStep>
+		</Site>
+	);
+}

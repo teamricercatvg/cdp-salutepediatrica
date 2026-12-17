@@ -1,0 +1,271 @@
+import { notFound } from "next/navigation";
+import { tr, university } from "./site";
+
+// The same subject can carry different credits on each course.
+const pediatrics = {
+	title: tr(
+		"Pediatria e neonatologia",
+		"Pediatrics and Neonatology",
+		"Pediatría y neonatología",
+	),
+	credits: 2,
+	summary: tr(
+		"Le patologie più comuni del neonato e del bambino e il lavoro di équipe nei contesti con risorse limitate.",
+		"Common neonatal and childhood conditions and multidisciplinary care in settings with limited resources.",
+		"Enfermedades frecuentes en recién nacidos y niños y trabajo en equipo en contextos con recursos limitados.",
+	),
+};
+const intensiveCare = {
+	title: tr(
+		"Terapia intensiva neonatale",
+		"Neonatal Intensive Care",
+		"Cuidados intensivos neonatales",
+	),
+	credits: 2,
+	summary: tr(
+		"Monitoraggio e stabilizzazione del neonato critico, supporto respiratorio e cardiovascolare nelle emergenze neonatali.",
+		"Monitoring and stabilization of critically ill newborns, including respiratory and cardiovascular support in emergencies.",
+		"Monitorización y estabilización del recién nacido crítico y soporte respiratorio y cardiovascular en emergencias neonatales.",
+	),
+};
+const surgery = {
+	title: tr(
+		"Chirurgia pediatrica d’urgenza",
+		"Emergency Pediatric Surgery",
+		"Cirugía pediátrica de urgencia",
+	),
+	credits: 2,
+	summary: tr(
+		"Dalla diagnosi al trattamento delle urgenze chirurgiche del bambino, in collaborazione con i servizi di emergenza.",
+		"Diagnosis and treatment of surgical emergencies in children in coordination with emergency services.",
+		"Diagnóstico y tratamiento de urgencias quirúrgicas en niños en coordinación con los servicios de emergencia.",
+	),
+};
+const anesthesia = {
+	title: tr(
+		"Anestesiologia e rianimazione pediatrica",
+		"Pediatric Anesthesiology and Resuscitation",
+		"Anestesiología y reanimación pediátrica",
+	),
+	credits: 2,
+	summary: tr(
+		"Vie aeree, controllo del dolore ed emergenze nel periodo perioperatorio in età pediatrica e neonatale.",
+		"Airway management, pain relief and perioperative emergencies in children and newborns.",
+		"Manejo de la vía aérea, control del dolor y emergencias perioperatorias en niños y recién nacidos.",
+	),
+};
+const emergencies = {
+	title: tr(
+		"Pediatria e neonatologia d’urgenza",
+		"Pediatric and Neonatal Emergency Medicine",
+		"Urgencias pediátricas y neonatales",
+	),
+	credits: 2,
+	summary: tr(
+		"Valutazione delle urgenze nel bambino e nel neonato e uso di protocolli condivisi per intervenire tempestivamente.",
+		"Assessment of pediatric and neonatal emergencies and the use of shared protocols for timely care.",
+		"Evaluación de urgencias en niños y recién nacidos y uso de protocolos comunes para intervenir a tiempo.",
+	),
+};
+const epidemiology = {
+	title: tr(
+		"Epidemiologia e sanità pubblica",
+		"Epidemiology and Public Health",
+		"Epidemiología y salud pública",
+	),
+	credits: 2,
+	summary: tr(
+		"Prevenzione in ambito materno-infantile, programmazione sanitaria e valutazione degli interventi.",
+		"Prevention in maternal and child health, health planning and evaluation of interventions.",
+		"Prevención en salud maternoinfantil, planificación sanitaria y evaluación de intervenciones.",
+	),
+};
+const ethics = {
+	title: tr(
+		"Bioetica in area pediatrica",
+		"Pediatric Bioethics",
+		"Bioética pediátrica",
+	),
+	credits: 1,
+	summary: tr(
+		"Consenso informato, decisioni cliniche complesse e tutela delle persone vulnerabili in pediatria e neonatologia.",
+		"Informed consent, complex clinical decisions and protection of vulnerable patients in pediatric and neonatal care.",
+		"Consentimiento informado, decisiones clínicas complejas y protección de pacientes vulnerables en pediatría y neonatología.",
+	),
+};
+const nutrition = {
+	title: tr("Nutrizione umana", "Human Nutrition", "Nutrición humana"),
+	credits: 1,
+	summary: tr(
+		"Fabbisogni nutrizionali di madre e bambino, allattamento e prevenzione della malnutrizione nei primi mille giorni di vita.",
+		"Maternal and child nutrition, breastfeeding and prevention of malnutrition during the first thousand days of life.",
+		"Necesidades nutricionales de la madre y el niño, lactancia y prevención de la malnutrición en los primeros mil días de vida.",
+	),
+};
+const neonatalSurgery = {
+	title: tr("Chirurgia neonatale", "Neonatal Surgery", "Cirugía neonatal"),
+	credits: 2,
+	summary: tr(
+		"Patologie congenite e acquisite del neonato, indicazioni chirurgiche e assistenza prima e dopo l’intervento.",
+		"Congenital and acquired conditions in newborns, indications for surgery and care before and after the operation.",
+		"Patologías congénitas y adquiridas del recién nacido, indicaciones quirúrgicas y atención antes y después de la intervención.",
+	),
+};
+const urology = {
+	title: tr(
+		"Chirurgia urologica pediatrica",
+		"Pediatric Urologic Surgery",
+		"Cirugía urológica pediátrica",
+	),
+	credits: 2,
+	summary: tr(
+		"Diagnosi e trattamento multidisciplinare delle patologie urologiche congenite e acquisite in età pediatrica.",
+		"Multidisciplinary diagnosis and treatment of congenital and acquired urologic conditions in children.",
+		"Diagnóstico y tratamiento multidisciplinario de enfermedades urológicas congénitas y adquiridas en niños.",
+	),
+};
+const obstetrics = {
+	title: tr(
+		"Ostetricia e ginecologia",
+		"Obstetrics and Gynaecology",
+		"Obstetricia y ginecología",
+	),
+	credits: 2,
+	summary: tr(
+		"Assistenza in gravidanza e al parto, rischi per la madre e il feto e continuità delle cure nei contesti con risorse limitate.",
+		"Pregnancy and childbirth care, maternal and fetal risks and continuity of care in settings with limited resources.",
+		"Atención durante el embarazo y el parto, riesgos maternofetales y continuidad asistencial en entornos con recursos limitados.",
+	),
+};
+const neonatology = {
+	title: tr("Neonatologia", "Neonatology", "Neonatología"),
+	credits: 3,
+	summary: tr(
+		"La transizione alla vita extrauterina, le patologie neonatali più frequenti e il contributo delle diverse professioni nella cura del neonato.",
+		"The transition to life outside the womb, common neonatal conditions and the roles of the different professionals caring for newborns.",
+		"Transición a la vida extrauterina, enfermedades neonatales frecuentes y trabajo del equipo multidisciplinario en la atención al recién nacido.",
+	),
+};
+const nursing = {
+	title: tr(
+		"Infermieristica pediatrica e neonatale",
+		"Pediatric and Neonatal Nursing",
+		"Enfermería pediátrica y neonatal",
+	),
+	credits: 4,
+	summary: tr(
+		"Personalizzazione dell’assistenza infermieristica al bambino e al neonato, sicurezza del paziente e continuità delle cure.",
+		"Individual nursing care for children and newborns, patient safety and continuity of care.",
+		"Cuidados individualizados de enfermería para niños y recién nacidos, seguridad del paciente y continuidad asistencial.",
+	),
+};
+const criticalCare = {
+	title: tr(
+		"Scienze infermieristiche cliniche in area critica",
+		"Clinical Nursing Sciences in Critical Care",
+		"Enfermería clínica en cuidados intensivos",
+	),
+	credits: 2,
+	summary: tr(
+		"Assistenza infermieristica in emergenza e in terapia intensiva, sicurezza del paziente complesso e collaborazione nell’équipe.",
+		"Nursing in emergency and intensive care settings, patient safety in complex cases and teamwork.",
+		"Enfermería en urgencias y cuidados intensivos, seguridad del paciente complejo y trabajo en equipo.",
+	),
+};
+
+export const courses = [
+	{
+		slug: "medici",
+		number: "01",
+		sheet: university.med,
+		short: tr("Medici", "Doctors", "Médicos"),
+		name: tr("Per medici", "For doctors", "Para médicos"),
+		title: tr(
+			"Salute pediatrica e neonatale nei Paesi a basso e medio reddito: approcci clinici e di sanità pubblica",
+			"Pediatric and Neonatal Health in Low- and Middle-Income Countries: Clinical and Public Health Approaches",
+			"Salud pediátrica y neonatal en países de ingresos bajos y medios: enfoques clínicos y de salud pública",
+		),
+		heading: tr(
+			"Programma per medici",
+			"Curriculum for doctors",
+			"Programa para médicos",
+		),
+		description: tr(
+			"Dalla cura del neonato alla gestione delle urgenze pediatriche, con un’attenzione alla salute pubblica.",
+			"From newborn care to pediatric emergencies, with a focus on public health.",
+			"Desde la atención al recién nacido hasta las urgencias pediátricas, con especial atención a la salud pública.",
+		),
+		topics: [intensiveCare, epidemiology],
+		modules: [
+			pediatrics,
+			intensiveCare,
+			surgery,
+			anesthesia,
+			emergencies,
+			epidemiology,
+			ethics,
+			nutrition,
+			neonatalSurgery,
+			urology,
+			obstetrics,
+		],
+	},
+	{
+		slug: "infermieri",
+		number: "02",
+		sheet: university.inf,
+		short: tr("Infermieri", "Nurses", "Enfermería"),
+		name: tr(
+			"Per infermieri",
+			"For nurses",
+			"Para profesionales de enfermería",
+		),
+		title: tr(
+			"Assistenza infermieristica in area pediatrica e neonatale nei Paesi a basso e medio reddito",
+			"Nursing Care in Pediatric and Neonatal Settings in Low- and Middle-Income Countries",
+			"Atención de enfermería pediátrica y neonatal en países de ingresos bajos y medios",
+		),
+		heading: tr(
+			"Programma per infermieri",
+			"Curriculum for nurses",
+			"Programa de enfermería",
+		),
+		description: tr(
+			"L’assistenza infermieristica al bambino e al neonato, dalla presa in carico alle cure intensive.",
+			"Nursing care for children and newborns, from initial assessment to intensive care.",
+			"Atención de enfermería a niños y recién nacidos, desde la valoración inicial hasta los cuidados intensivos.",
+		),
+		topics: [nursing, neonatology],
+		modules: [
+			neonatology,
+			intensiveCare,
+			nursing,
+			anesthesia,
+			emergencies,
+			epidemiology,
+			{ ...ethics, credits: 2 },
+			nutrition,
+			criticalCare,
+		],
+	},
+];
+
+export type Course = (typeof courses)[number];
+export type CourseRoute = { params: Promise<{ corso: string }> };
+export function findCourse(slug: string) {
+	const course = courses.find((item) => item.slug === slug);
+	if (!course) notFound();
+	return course;
+}
+export function numberOf(index: number) {
+	return String(index + 1).padStart(2, "0");
+}
+export function coursePath(course: Course) {
+	return `/corsi/${course.slug}`;
+}
+export function programPath(course: Course) {
+	return `${coursePath(course)}/programma`;
+}
+export function admissionPath(course: Course) {
+	return `/ammissioni/${course.slug}`;
+}

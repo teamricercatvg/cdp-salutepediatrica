@@ -535,7 +535,7 @@ Aggiornare questa tabella dopo ogni milestone; mantenere un registro separato de
 | M1 — Ambienti e continuità | Da avviare | — | — |
 | M2 — Dati e autorizzazioni | Implementata in produzione | 29 novembre 2026 | [Schema, policy e file](docs/m2/SCHEMA_E_FILE.md) |
 | M3 — Accessi e ruoli | Da avviare | — | — |
-| M4 — Corsi e moduli | Da avviare | — | — |
+| M4 — Corsi e moduli | In corso, primo incremento pubblico | [Sito e componenti](docs/m4/SITO_E_COMPONENTI.md). Prove con candidato e staff da svolgere | Sito informativo e grafica accessi, 17 dicembre 2026. Candidature non attivate |
 | M5 — Ammissioni | Da avviare | — | — |
 | M6 — Selezione e iscrizioni | Da avviare | — | — |
 | M7 — Logistica ed economia | Da avviare | — | — |
