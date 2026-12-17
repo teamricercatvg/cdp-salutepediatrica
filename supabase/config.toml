@@ -17,3 +17,7 @@ enable_signup = false
 enabled = false
 [edge_runtime]
 enabled = false
+
+[auth.email.template.confirmation]
+subject = "CDP · Conferma email / Confirm email / Confirmar correo"
+content_path = "./public/auth-templates/confirmation.html"
