@@ -12,9 +12,8 @@ import {
 	missingAttachments,
 	cleanAnswers,
 	countries,
-	isTrial,
-	trialMessage,
 	dateTime,
+	lastOpenMinute,
 	issues,
 	notice,
 	noticeLink,
@@ -300,10 +299,9 @@ export function Editor({
 				<span>{email}</span>
 				<span>
 					{t("Scadenza", "Deadline", "Plazo")[lang]} ·{" "}
-					{dateTime(call.closes_at, lang)} (Roma)
+					{lastOpenMinute(call.closes_at, lang)} (Roma)
 				</span>
 			</div>
-			{isTrial(call) && <p className="m5-bar">{trialMessage[lang]}</p>}
 			<div className="m5-layout">
 				<aside>
 					<ol>

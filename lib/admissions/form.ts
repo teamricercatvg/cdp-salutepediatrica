@@ -615,6 +615,10 @@ export function dateTime(iso: string, lang: Language) {
 		timeStyle: "short",
 	}).format(new Date(iso));
 }
+// The database excludes the closing instant. Show the last minute available to candidates.
+export function lastOpenMinute(iso: string, lang: Language) {
+	return dateTime(new Date(Date.parse(iso) - 1).toISOString(), lang);
+}
 export type WindowInfo = {
 	edition: string;
 	slug: string;
@@ -657,11 +661,3 @@ export const states: Record<string, Translation> = {
 	waiting: t("Lista d’attesa", "Waiting list", "Lista de espera"),
 	declined: t("Non ammesso", "Not admitted", "No admitido"),
 };
-
-export const isTrial = (call: WindowInfo) =>
-	call.active && call.version.startsWith("TEST-M5-");
-export const trialMessage = t(
-	"Candidature aperte solo per prove. Usa dati e PDF fittizi. Gli invii vengono salvati e non valgono per l’ammissione.",
-	"Applications are open for testing only. Use fictitious data and sample PDFs. Submissions are saved and do not count towards admission.",
-	"Solicitudes abiertas solo para pruebas. Usa datos y PDF ficticios. Los envíos se guardan y no son válidos para la admisión.",
-);

@@ -10,9 +10,8 @@ import {
 	type User,
 } from "@/lib/admissions/server";
 import {
-	isTrial,
-	trialMessage,
 	dateTime,
+	lastOpenMinute,
 	states,
 	issues,
 	missingAttachments,
@@ -124,13 +123,12 @@ export async function Candidate({
 								</a>
 							) : (
 								<>
-									{call && isTrial(call) && <p>{trialMessage[lang]}</p>}
 									{!enrolled && (
 										<p>
 											{call?.active
 												? tr("Scadenza", "Deadline", "Plazo")[lang] +
 													" · " +
-													dateTime(call.closes_at, lang) +
+													lastOpenMinute(call.closes_at, lang) +
 													" (Roma)"
 												: closed[lang]}
 										</p>

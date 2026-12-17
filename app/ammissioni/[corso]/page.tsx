@@ -1,5 +1,5 @@
 import { windows, signup, closed } from "@/lib/admissions/server";
-import { dateTime, isTrial, trialMessage } from "@/lib/admissions/form";
+import { dateTime, lastOpenMinute } from "@/lib/admissions/form";
 import { cookies } from "next/headers";
 import { Intro, NextStep, Site, Trail } from "@/app/_components/site";
 import {
@@ -54,20 +54,19 @@ export default async function Call({ params }: CourseRoute) {
 				{call ? (
 					<div className="stack">
 						<p className="lead">
-							{isTrial(call)
-								? trialMessage[lang]
-								: call.active
-									? tr(
-											"Candidature aperte",
-											"Applications open",
-											"Solicitudes abiertas",
-										)[lang]
-									: closed[lang]}{" "}
+							{call.active
+								? tr(
+										"Candidature aperte",
+										"Applications open",
+										"Solicitudes abiertas",
+									)[lang]
+								: closed[lang]}{" "}
 							· {call.version}
 						</p>
 						<p>
-							{dateTime(call.opens_at, lang)} – {dateTime(call.closes_at, lang)}{" "}
-							({tr("ora di Roma", "Rome time", "hora de Roma")[lang]})
+							{dateTime(call.opens_at, lang)} –{" "}
+							{lastOpenMinute(call.closes_at, lang)} (
+							{tr("ora di Roma", "Rome time", "hora de Roma")[lang]})
 						</p>
 						{call.active && (
 							<>
