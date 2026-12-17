@@ -12,6 +12,8 @@ import {
 	missingAttachments,
 	cleanAnswers,
 	countries,
+	isTrial,
+	trialMessage,
 	dateTime,
 	issues,
 	notice,
@@ -301,6 +303,7 @@ export function Editor({
 					{dateTime(call.closes_at, lang)} (Roma)
 				</span>
 			</div>
+			{isTrial(call) && <p className="m5-bar">{trialMessage[lang]}</p>}
 			<div className="m5-layout">
 				<aside>
 					<ol>

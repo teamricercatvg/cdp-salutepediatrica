@@ -10,6 +10,8 @@ import {
 	type User,
 } from "@/lib/admissions/server";
 import {
+	isTrial,
+	trialMessage,
 	dateTime,
 	states,
 	issues,
@@ -122,6 +124,7 @@ export async function Candidate({
 								</a>
 							) : (
 								<>
+									{call && isTrial(call) && <p>{trialMessage[lang]}</p>}
 									{!enrolled && (
 										<p>
 											{call?.active

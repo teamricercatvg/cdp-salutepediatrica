@@ -1,3 +1,4 @@
+import { isTrial, trialMessage } from "@/lib/admissions/form";
 import { windows, openMessage, closed } from "@/lib/admissions/server";
 import { Site } from "./_components/site";
 import {
@@ -51,7 +52,9 @@ export default async function Home() {
 				<div className="wrap">
 					{
 						(calls.some((c) => c.active)
-							? openMessage
+							? calls.filter((c) => c.active).every(isTrial)
+								? trialMessage
+								: openMessage
 							: calls.length
 								? closed
 								: labels.status)[lang]
