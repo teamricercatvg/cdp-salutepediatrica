@@ -104,7 +104,9 @@ export async function Site({ lang, path, children, query = {} }: SiteProps) {
 							close={tr("Chiudi", "Close", "Cerrar")[lang]}
 							trigger={
 								<>
-									<span className="wide">{nav["/corsi"][lang]}</span>
+									<a className="wide" href={url("/corsi", lang)}>
+										{nav["/corsi"][lang]}
+									</a>
 									<span className="narrow">
 										{tr("Menu", "Menu", "Menú")[lang]}
 									</span>

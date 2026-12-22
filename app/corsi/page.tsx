@@ -31,9 +31,9 @@ export default async function Courses() {
 				<p className="lead">
 					{
 						tr(
-							"Formazione in salute materno-infantile nei Paesi a basso e medio reddito, con lezioni interattive online e tirocini in strutture sanitarie.",
-							"Training in maternal and child health in low- and middle-income countries, with interactive online classes and clinical placements.",
-							"Formación en salud maternoinfantil en países de ingresos bajos y medios, con clases interactivas en línea y prácticas en centros sanitarios.",
+							"Formazione in salute materno-infantile nei Paesi a basso e medio reddito, con lezioni interattive online e tirocini in strutture sanitarie di alto livello.",
+							"Training in maternal and child health in low- and middle-income countries, with interactive online classes and clinical placements at leading healthcare facilities.",
+							"Formación en salud maternoinfantil en países de ingresos bajos y medios, con clases interactivas en línea y prácticas en centros sanitarios de alto nivel.",
 						)[lang]
 					}
 				</p>

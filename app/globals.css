@@ -272,6 +272,11 @@ footer a,
 	list-style: none;
 	gap: 7px;
 }
+.navigation summary .wide {
+	color: inherit;
+	line-height: 48px;
+	text-decoration: none;
+}
 .navigation summary::-webkit-details-marker {
 	display: none;
 }

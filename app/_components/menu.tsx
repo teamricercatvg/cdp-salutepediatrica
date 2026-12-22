@@ -13,6 +13,7 @@ export function Menu({
 	active: boolean;
 }) {
 	const menu = useRef<HTMLDetailsElement>(null);
+	const leaveTimer = useRef<number | undefined>(undefined);
 	const dismiss = useCallback(() => {
 		const node = menu.current;
 		if (node?.open) {
@@ -32,13 +33,39 @@ export function Menu({
 		document.addEventListener("focusin", outside);
 		document.addEventListener("keydown", key);
 		return () => {
+			window.clearTimeout(leaveTimer.current);
 			document.removeEventListener("pointerdown", outside);
 			document.removeEventListener("focusin", outside);
 			document.removeEventListener("keydown", key);
 		};
 	}, [dismiss]);
 	return (
-		<details ref={menu}>
+		<details
+			ref={menu}
+			onPointerOver={(event) => {
+				window.clearTimeout(leaveTimer.current);
+				if (
+					event.pointerType === "mouse" &&
+					event.target instanceof Element &&
+					event.target.matches("summary .wide")
+				)
+					event.currentTarget.open = true;
+			}}
+			onPointerLeave={(event) => {
+				const node = event.currentTarget;
+				if (
+					event.pointerType !== "mouse" ||
+					!node.querySelector(".wide")?.getClientRects().length
+				)
+					return;
+				leaveTimer.current = window.setTimeout(() => {
+					if (
+						!node.querySelector(".dropdown")?.contains(document.activeElement)
+					)
+						node.open = false;
+				}, 180);
+			}}
+		>
 			<summary className={active ? "active" : undefined}>
 				{trigger}
 				<span aria-hidden="true" className="plus">

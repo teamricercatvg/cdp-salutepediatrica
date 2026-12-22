@@ -7,6 +7,20 @@ const recent = t(
 	"Keep the original certificate from the competent authority. Check with the office that it will be no more than three months old when filed.",
 	"Conserva el original expedido por la autoridad competente. Comprueba con la secretaría que no supere los tres meses al presentar el trámite.",
 );
+export function clinicalRequestLabel(course: string) {
+	return course === "medici"
+		? t(
+				"Domanda per attività clinica medica (Modello S)",
+				"Application for clinical training for doctors (Form S)",
+				"Solicitud de prácticas clínicas para médicos (Modelo S)",
+			)
+		: t(
+				"Domanda per attività clinica infermieristica (Modello S)",
+				"Application for clinical training for nurses (Form S)",
+				"Solicitud de prácticas clínicas de enfermería (Modelo S)",
+			);
+}
+
 export function attachmentGuide(
 	course: string,
 ): Record<AttachmentKind, Instructions> {
@@ -14,17 +28,7 @@ export function attachmentGuide(
 
 	return {
 		clinicalRequest: {
-			label: medicine
-				? t(
-						"Domanda di autorizzazione clinica · Modello S",
-						"Clinical authorisation request · Form S",
-						"Solicitud de autorización clínica · Modelo S",
-					)
-				: t(
-						"Domanda per attività clinica infermieristica · Modello S",
-						"Clinical nursing training request · Form S",
-						"Solicitud para prácticas de enfermería · Modelo S",
-					),
+			label: clinicalRequestLabel(course),
 			hint: t(
 				"Usa il modulo indicato dalla segreteria, compilato e firmato.",
 				"Complete and sign the form specified by the course office.",

@@ -1,3 +1,4 @@
+import { clinicalRequestLabel } from "@/lib/admissions/attachments";
 import type { Language } from "@/lib/site";
 import { t } from "@/lib/admissions/form";
 
@@ -32,7 +33,7 @@ export function ClinicalResources({ course, lang }: Props) {
 						target="_blank"
 						rel="noreferrer"
 					>
-						{t("Modello S (PDF)", "Form S (PDF)", "Modelo S (PDF)")[lang]}
+						{clinicalRequestLabel(course)[lang]}
 					</a>
 				</div>
 				<p>
