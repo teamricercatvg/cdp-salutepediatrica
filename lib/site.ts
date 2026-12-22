@@ -64,14 +64,14 @@ export const labels = {
 		"Documentos para la solicitud",
 	),
 	medicalDegree: tr(
-		"Il corso è rivolto a chi ha una laurea in Medicina e Chirurgia.",
-		"This course is for graduates in Medicine and Surgery.",
-		"El curso está dirigido a personas graduadas en Medicina.",
+		"È richiesta una laurea in Medicina e Chirurgia.",
+		"A degree in Medicine and Surgery is required.",
+		"Se requiere un título universitario en Medicina.",
 	),
 	nursingDegree: tr(
-		"Il corso è rivolto a chi ha una laurea in Infermieristica.",
-		"This course is for nursing graduates.",
-		"El curso está dirigido a personas graduadas en Enfermería.",
+		"È richiesta una laurea in Infermieristica.",
+		"A degree in Nursing is required.",
+		"Se requiere un título universitario en Enfermería.",
 	),
 	faq: tr(
 		"Domande frequenti",

@@ -56,27 +56,28 @@ export default async function Home() {
 		<Site path="/" lang={lang}>
 			<div className="wrap">
 				<div className={styles.cover}>
-					<span
-						className={`brand-symbol ${styles.symbol}`}
-						aria-hidden="true"
-					/>
-					<p className={`eyebrow ${styles.label}`}>
-						{
-							tr(
-								"Corsi di perfezionamento",
-								"Advanced training courses",
-								"Cursos de perfeccionamiento",
-							)[lang]
-						}
-						<span aria-hidden="true">/</span> 2026–2027
-					</p>
-					<SiteTitle lang={lang} />
+					<a className={styles.identity} href={url("/corsi", lang)}>
+						<span
+							className={`brand-symbol ${styles.symbol}`}
+							aria-hidden="true"
+						/>
+						<p className={`eyebrow ${styles.label}`}>
+							{
+								tr(
+									"Corsi di perfezionamento",
+									"Advanced training courses",
+									"Cursos de perfeccionamiento",
+								)[lang]
+							}
+						</p>
+						<SiteTitle lang={lang} />
+					</a>
 					<p className={styles.caption}>
 						{
 							tr(
-								"Formazione di eccellenza in salute materno-infantile nei Paesi a basso e medio reddito.",
-								"High-quality training in maternal and child health in low- and middle-income countries.",
-								"Formación de excelencia en salud maternoinfantil en países de ingresos bajos y medios.",
+								"Formazione avanzata per medici e infermieri dedicata alla salute materno-infantile nei Paesi a basso e medio reddito.",
+								"Advanced training for doctors and nurses in maternal and child health in low- and middle-income countries.",
+								"Formación avanzada para profesionales de medicina y enfermería en salud maternoinfantil en países de ingresos bajos y medios.",
 							)[lang]
 						}
 					</p>

@@ -88,12 +88,19 @@ export async function Site({ lang, path, children, query = {} }: SiteProps) {
 							</a>
 						))}
 					</nav>
-					<a className="brand" href={start ? url("/corsi", lang) : home}>
-						<span className="brand-symbol" aria-hidden="true" />
-						<span>
-							<strong>CDP</strong>Salute pediatrica globale
+					{path === "/" ? (
+						<span className="academic-year">
+							{tr("Anno accademico", "Academic year", "Año académico")[lang]}{" "}
+							2026–2027
 						</span>
-					</a>
+					) : (
+						<a className="brand" href={home}>
+							<span className="brand-symbol" aria-hidden="true" />
+							<span>
+								<strong>CDP</strong>Salute pediatrica globale
+							</span>
+						</a>
+					)}
 					<nav
 						className="navigation"
 						aria-label={tr("Principale", "Main", "Principal")[lang]}

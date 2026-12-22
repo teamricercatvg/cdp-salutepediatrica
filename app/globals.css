@@ -346,13 +346,16 @@ footer {
 /* Web 00 */
 .start-header .masthead {
 	grid-template-columns: minmax(0, 1fr) auto;
-	grid-template-rows: 57px 86px;
+	grid-template-rows: 57px 48px;
 }
 .start-header .masthead::after {
 	top: 56px;
 }
-.start-header .brand {
-	font-size: 1.125rem;
+.academic-year {
+	grid-area: 2 / 1;
+	font-size: 0.9375rem;
+	font-weight: 700;
+	color: var(--brand);
 }
 .start-header .navigation {
 	grid-area: 2 / 2;
@@ -383,8 +386,8 @@ footer {
 	.start-header .masthead::after {
 		display: none;
 	}
-	.start-header .brand {
-		font-size: clamp(0.625rem, calc(5vw - 0.37rem), 0.81rem);
+	.academic-year {
+		font-size: 0.8125rem;
 	}
 	.start-header .languages {
 		grid-area: 1 / 2;
