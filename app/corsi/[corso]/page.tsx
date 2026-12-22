@@ -1,4 +1,3 @@
-import { ClinicalGuide } from "@/app/_components/clinical-guide";
 import { Feature, Site, Trail } from "@/app/_components/site";
 import {
 	type CourseRoute,
@@ -50,6 +49,16 @@ export default async function CoursePage({ params }: CourseRoute) {
 				</div>
 			</Feature>
 			<div className="wrap content stack">
+				<section className="practice outcomes">
+					<h2>
+						{tr("Cosa imparerai", "What you’ll learn", "Qué aprenderás")[lang]}
+					</h2>
+					<ul>
+						{c.outcomes.map((item) => (
+							<li key={item.it}>{item[lang]}</li>
+						))}
+					</ul>
+				</section>
 				<section className="practice">
 					<h2>
 						{
@@ -62,7 +71,7 @@ export default async function CoursePage({ params }: CourseRoute) {
 					</h2>
 					<p>{training[lang]}</p>
 				</section>
-				<div className="cards">
+				<div className="cards course-details">
 					<section className="stack">
 						<h2>{labels.program[lang]}</h2>
 						<p>
@@ -103,7 +112,6 @@ export default async function CoursePage({ params }: CourseRoute) {
 						</a>
 					</section>
 				</div>
-				<ClinicalGuide course={c.slug} lang={lang} />
 				<dl className="facts">
 					{facts.map(([name, value]) => (
 						<div key={name.it}>

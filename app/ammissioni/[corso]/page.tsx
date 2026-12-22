@@ -148,6 +148,7 @@ export default async function Call({ params }: CourseRoute) {
 						}
 					</p>
 				</section>
+				<ClinicalGuide course={c.slug} lang={lang} />
 				<h2>
 					{
 						tr(
@@ -174,7 +175,6 @@ export default async function Call({ params }: CourseRoute) {
 						{nav["/contatti"][lang]}
 					</a>
 				</div>
-				<ClinicalGuide course={c.slug} lang={lang} />
 			</div>
 			<NextStep
 				title={

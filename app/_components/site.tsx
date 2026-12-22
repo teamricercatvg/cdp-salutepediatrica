@@ -114,13 +114,13 @@ export async function Site({ lang, path, children, query = {} }: SiteProps) {
 							}
 						>
 							{!start && <div className="narrow">{homeLink}</div>}
-							<strong>
+							<a className="text-link course-index" href={url("/corsi", lang)}>
 								{
 									tr("Scegli il corso", "Choose a course", "Elige un curso")[
 										lang
 									]
 								}
-							</strong>
+							</a>
 							{courses.map((c) => (
 								<a className="btn" key={c.slug} href={url(coursePath(c), lang)}>
 									{c.name[lang]}

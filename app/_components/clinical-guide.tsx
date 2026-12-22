@@ -80,9 +80,9 @@ export function ClinicalGuide({
 			<p>
 				{
 					t(
-						"Per candidarti, allega solo i documenti richiesti nel modulo. Per perfezionare l’iscrizione al corso serviranno altri documenti.",
-						"When you apply, attach only the documents requested in the application form. You’ll need additional documents to complete your enrolment.",
-						"Para solicitar la admisión, adjunta solo los documentos que se indican en el formulario. Para formalizar la matrícula necesitarás otros documentos.",
+						"I documenti per l’attività clinica non servono per candidarti. Presentali solo dopo la conferma di ammissione, se la segreteria te li richiede.",
+						"You don’t need clinical training documents to apply. Submit them only after admission is confirmed and if the course office requests them.",
+						"No necesitas los documentos para las prácticas clínicas al presentar la solicitud. Entrégalos solo después de que se confirme tu admisión y si la secretaría te los pide.",
 					)[lang]
 				}
 			</p>
@@ -101,9 +101,9 @@ export function ClinicalGuide({
 			<p>
 				{
 					t(
-						"Consulta la guida in attesa dell’esito della candidatura. Invia i documenti per l’attività clinica solo dopo la conferma di ammissione, seguendo le istruzioni della segreteria.",
-						"Read the guide while you wait for the outcome of your application. Submit clinical training documents only after admission is confirmed, following the course office’s instructions.",
-						"Consulta la guía mientras esperas el resultado de tu solicitud. Envía los documentos para las prácticas clínicas solo después de recibir la confirmación de admisión, siguiendo las instrucciones de la secretaría.",
+						"Consulta la guida in attesa dell’esito della candidatura.",
+						"Read the guide while you wait for the outcome of your application.",
+						"Consulta la guía mientras esperas el resultado de tu solicitud.",
 					)[lang]
 				}
 			</p>

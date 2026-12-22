@@ -195,6 +195,23 @@ export const courses = [
 			"From newborn care to pediatric emergencies, with a focus on public health.",
 			"Desde la atención al recién nacido hasta las urgencias pediátricas, con especial atención a la salud pública.",
 		),
+		outcomes: [
+			tr(
+				"Valutare le urgenze pediatriche e riconoscere quando serve un intervento chirurgico.",
+				"Assess pediatric emergencies and recognize when surgery is needed.",
+				"Evaluar urgencias pediátricas y reconocer cuándo se necesita una intervención quirúrgica.",
+			),
+			tr(
+				"Monitorare e stabilizzare il neonato critico insieme all’équipe.",
+				"Work with the team to monitor and stabilize critically ill newborns.",
+				"Monitorizar y estabilizar al recién nacido crítico junto con el equipo.",
+			),
+			tr(
+				"Pianificare e valutare interventi di prevenzione per madri e bambini in contesti con risorse limitate.",
+				"Plan and evaluate preventive care for mothers and children in settings with limited resources.",
+				"Planificar y evaluar intervenciones preventivas para madres y niños en entornos con recursos limitados.",
+			),
+		],
 		topics: [intensiveCare, epidemiology],
 		modules: [
 			pediatrics,
@@ -235,6 +252,23 @@ export const courses = [
 			"Nursing care for children and newborns, from initial assessment to intensive care.",
 			"Atención de enfermería a niños y recién nacidos, desde la valoración inicial hasta los cuidados intensivos.",
 		),
+		outcomes: [
+			tr(
+				"Adattare il piano di assistenza ai bisogni del bambino e del neonato.",
+				"Tailor nursing care plans to the needs of children and newborns.",
+				"Adaptar el plan de cuidados a las necesidades del niño y del recién nacido.",
+			),
+			tr(
+				"Valutare come il neonato si adatta alla vita fuori dall’utero e riconoscere i segni di difficoltà.",
+				"Assess how newborns adapt to life outside the womb and recognize signs of distress.",
+				"Evaluar la adaptación del recién nacido a la vida extrauterina y reconocer signos de dificultad.",
+			),
+			tr(
+				"Collaborare con l’équipe per garantire sicurezza e continuità delle cure in emergenza e in terapia intensiva.",
+				"Work with the team to maintain patient safety and continuity of care in emergency and intensive care settings.",
+				"Colaborar con el equipo para garantizar la seguridad y la continuidad de los cuidados en urgencias y cuidados intensivos.",
+			),
+		],
 		topics: [nursing, neonatology],
 		modules: [
 			neonatology,
