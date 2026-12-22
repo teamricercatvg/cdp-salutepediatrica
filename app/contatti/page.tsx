@@ -1,5 +1,5 @@
-import { Intro, NextStep, Site } from "@/app/_components/site";
-import { language, tr, pageMeta, nav, university, url } from "@/lib/site";
+import { Intro, Site } from "@/app/_components/site";
+import { language, tr, pageMeta, nav, url } from "@/lib/site";
 const path = "/contatti";
 const lead = tr(
 	"Per scegliere a chi scrivere, parti dalla tua domanda. Indica il corso che ti interessa e l’anno accademico.",
@@ -30,12 +30,11 @@ const contacts = [
 			"Solicitud e inscripción",
 		),
 		body: tr(
-			"Per la procedura di ammissione, le pratiche di iscrizione, i pagamenti e i certificati, contatta la segreteria amministrativa.",
-			"Contact the administrative office about admissions, enrollment, payments and certificates.",
-			"Para consultas sobre la admisión, los trámites de inscripción, los pagos y los certificados, contacta con la secretaría administrativa.",
+			"Scrivici per informazioni sulla domanda di ammissione, sull’iscrizione, sui pagamenti e sui certificati.",
+			"Email us about admissions, enrollment, payments and certificates.",
+			"Escríbenos para consultas sobre la admisión, la matrícula, los pagos y los certificados.",
 		),
-		name: "Segreteria Master e Corsi di Perfezionamento",
-		email: "segreteriamaster@uniroma2.it",
+		email: "info@salutepediatrica.it",
 	},
 ];
 export function generateMetadata() {
@@ -68,7 +67,7 @@ export default async function Contacts() {
 							<p>{body[lang]}</p>
 						</div>
 						<div className="stack contact-details">
-							<span lang="it">{name}</span>
+							{name && <span lang="it">{name}</span>}
 							<a className="email-link" href={`mailto:${email}`}>
 								{email}
 							</a>
@@ -76,34 +75,6 @@ export default async function Contacts() {
 					</section>
 				))}
 			</div>
-			<NextStep
-				title={
-					tr(
-						"Orari e modalità di ricevimento",
-						"Office hours and appointments",
-						"Horarios y citas",
-					)[lang]
-				}
-				actions={
-					<a className="btn primary" href={university.office}>
-						{
-							tr(
-								"Vai alla segreteria",
-								"Visit the office page",
-								"Ir a la secretaría",
-							)[lang]
-						}
-					</a>
-				}
-			>
-				{
-					tr(
-						"Consulta la pagina di Ateneo per i recapiti aggiornati e le indicazioni su come prendere appuntamento.",
-						"Check the university website for current contact details and how to book an appointment.",
-						"Consulta la página de la Universidad para obtener los datos de contacto actualizados y solicitar una cita.",
-					)[lang]
-				}
-			</NextStep>
 		</Site>
 	);
 }

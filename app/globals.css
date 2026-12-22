@@ -396,10 +396,10 @@ footer {
 /* Home and course cards */
 .feature {
 	display: grid;
-	grid-template-columns: 55% 39%;
+	grid-template-columns: 50% 45%;
 	align-items: center;
 	justify-content: space-between;
-	padding-block: 27px;
+	padding-block: clamp(44px, 5vw, 76px);
 }
 /* La posizione dipende solo dalla larghezza della pagina, anche senza foto. */
 .watermark {
@@ -420,10 +420,10 @@ footer {
 	aspect-ratio: 1;
 }
 .hero .stack {
-	gap: 17px;
+	gap: 24px;
 }
 .hero h1 {
-	font-size: clamp(2.5rem, 4.2vw, 3.5625rem);
+	font-size: clamp(2.5rem, 5vw, 4.25rem);
 	line-height: 1.15;
 	letter-spacing: -0.034em;
 	text-wrap: pretty;
@@ -435,7 +435,7 @@ footer {
 	--offset-x: clamp(9px, 1.03vw, 14px);
 	--offset-y: clamp(6px, 0.66vw, 9px);
 	width: calc(100% - var(--offset-x));
-	aspect-ratio: 551 / 331;
+	aspect-ratio: 1.28;
 	margin: 0 0 var(--offset-y) var(--offset-x);
 	border-radius: 28.3% 6px / 47.2% 6px;
 	overflow: hidden;
@@ -510,6 +510,7 @@ footer {
 	font-size: 1rem;
 }
 .offer {
+	padding-bottom: clamp(24px, 3vw, 48px);
 	padding-top: 24px;
 }
 .cards {
@@ -568,23 +569,27 @@ footer {
 /* Course, module and information pages */
 .intro {
 	border-bottom: 1px solid var(--line);
-	padding-block: 36px;
+	padding-block: clamp(44px, 5vw, 76px);
+}
+.intro h1 {
+	font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+	text-wrap: balance;
 }
 .intro .stack {
-	gap: 12px;
+	gap: 20px;
 }
 .course {
-	grid-template-columns: 54.5% 41.92%;
+	grid-template-columns: 51% 45%;
 }
 .course .feature-photo {
-	aspect-ratio: 489 / 323;
+	aspect-ratio: 1.22;
 	border-radius: 31.3% 6px / 47.4% 6px;
 }
 .course .stack {
 	gap: 20px;
 }
 .course h1 {
-	font-size: clamp(1.7rem, 2.68vw, 2.25rem);
+	font-size: clamp(1.7rem, 3.25vw, 2.75rem);
 	letter-spacing: -0.026em;
 	line-height: 1.25;
 	text-wrap: pretty;
@@ -630,6 +635,12 @@ footer {
 }
 .content {
 	padding-block: 32px;
+}
+.content:not(.m5) {
+	padding-block: clamp(32px, 4vw, 60px);
+}
+.content.stack:not(.m5) {
+	gap: 32px;
 }
 .content.stack {
 	gap: 22px;
@@ -722,7 +733,7 @@ dd {
 .contacts section {
 	display: grid;
 	gap: 28px;
-	padding-block: 32px;
+	padding-block: clamp(32px, 4vw, 56px);
 	border-bottom: 1px solid var(--line);
 }
 .admission-steps li {
@@ -1078,8 +1089,8 @@ dd {
 @media (max-width: 800px) {
 	.feature {
 		grid-template-columns: minmax(0, 1fr);
-		gap: 14px;
-		padding-block: 22px;
+		gap: 28px;
+		padding-block: 36px;
 	}
 	.feature .stack {
 		gap: 14px;
@@ -1091,11 +1102,11 @@ dd {
 		width: min(68vw, 310px);
 	}
 	.feature .feature-photo {
-		aspect-ratio: 341 / 192;
+		aspect-ratio: 1.4;
 		border-radius: 26.7% 6px / 47.4% 6px;
 	}
 	.hero h1 {
-		font-size: clamp(1.875rem, 9vw, 3rem);
+		font-size: clamp(2rem, 10vw, 3.5rem);
 	}
 	.hero .lead {
 		font-size: 1rem;
@@ -1105,7 +1116,7 @@ dd {
 		gap: 22px;
 	}
 	.hero .stack {
-		gap: 12px;
+		gap: 18px;
 	}
 	.course-facts {
 		font-size: 0.9375rem;
@@ -1213,7 +1224,9 @@ dd {
 	:root {
 		--gutter: 20px;
 	}
-	.intro,
+	.intro {
+		padding-block: 36px;
+	}
 	.content,
 	.signin {
 		padding-block: 20px;
@@ -1263,6 +1276,7 @@ dd {
 		gap: 4px 10px;
 	}
 	.course h1 {
+		font-size: 1.8rem;
 		letter-spacing: -0.02em;
 		line-height: 1.28;
 	}

@@ -85,7 +85,7 @@ export default async function Home() {
 							src={portrait}
 							alt=""
 							preload
-							sizes="(max-width: 800px) 94vw, (max-width: 1360px) 32vw, 410px"
+							sizes="(max-width: 800px) 94vw, (max-width: 1360px) 41vw, 516px"
 						/>
 					</div>
 				</div>
