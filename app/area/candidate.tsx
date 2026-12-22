@@ -111,6 +111,17 @@ export async function Candidate({
 									{dateTime(a.updated_at, lang)}
 								</p>
 							)}
+							{a?.state === "admitted" && (
+								<a className="text-link" href={url(start, lang) + "#clinical"}>
+									{
+										tr(
+											"Documenti per l’attività clinica",
+											"Clinical training documents",
+											"Documentos para las prácticas clínicas",
+										)[lang]
+									}
+								</a>
+							)}
 							{a?.submitted_at ? (
 								<a href={url(start, lang)} className="btn access">
 									{
@@ -133,31 +144,46 @@ export async function Candidate({
 												: closed[lang]}
 										</p>
 									)}
-									{(a || (call?.active && !enrolled)) && (
-										<a
-											href={url(start, lang) + (canSubmit ? "&review=1" : "")}
-											className="btn primary"
-										>
-											{!call?.active
-												? tr("Vedi bozza", "View draft", "Ver borrador")[lang]
-												: canSubmit
-													? tr(
-															"Rivedi e invia",
-															"Review and submit",
-															"Revisar y enviar",
-														)[lang]
-													: a
+									{!a &&
+									call?.active &&
+									!enrolled &&
+									applications.some((x) => x.state === "draft") ? (
+										<p>
+											{
+												tr(
+													"Hai già una bozza per l’altro corso. Puoi avere una sola bozza alla volta.",
+													"You have a draft for the other course. Only one draft is allowed at a time.",
+													"Ya tienes un borrador para el otro curso. Solo puedes tener uno a la vez.",
+												)[lang]
+											}
+										</p>
+									) : (
+										(a || (call?.active && !enrolled)) && (
+											<a
+												href={url(start, lang) + (canSubmit ? "&review=1" : "")}
+												className="btn primary"
+											>
+												{!call?.active
+													? tr("Vedi bozza", "View draft", "Ver borrador")[lang]
+													: canSubmit
 														? tr(
-																"Riprendi la bozza",
-																"Resume draft",
-																"Retomar borrador",
+																"Rivedi e invia",
+																"Review and submit",
+																"Revisar y enviar",
 															)[lang]
-														: tr(
-																"Inizia la domanda",
-																"Start application",
-																"Iniciar solicitud",
-															)[lang]}
-										</a>
+														: a
+															? tr(
+																	"Riprendi la bozza",
+																	"Resume draft",
+																	"Retomar borrador",
+																)[lang]
+															: tr(
+																	"Inizia la domanda",
+																	"Start application",
+																	"Iniciar solicitud",
+																)[lang]}
+											</a>
+										)
 									)}
 								</>
 							)}

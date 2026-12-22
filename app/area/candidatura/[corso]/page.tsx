@@ -27,9 +27,15 @@ export default async function ApplicationPage({
 		user.token,
 	);
 	const call = (await windows()).find((w) => w.edition === ed?.edition);
-	const a = (await ownApplications(user)).find(
-		(x) => x.edition === ed?.edition,
-	);
+	const applications = await ownApplications(user);
+	if (
+		applications.some(
+			(x) => x.state === "draft" && x.edition !== ed?.edition,
+		) &&
+		!applications.some((x) => x.edition === ed?.edition)
+	)
+		redirect(url("/area", lang));
+	const a = applications.find((x) => x.edition === ed?.edition);
 	if (!a && !call?.active) redirect("/area");
 	return (
 		<Site path={"/area/candidatura/" + course.slug} lang={lang}>
@@ -37,17 +43,21 @@ export default async function ApplicationPage({
 				<a className="text-link" href={url("/area", lang)}>
 					← {tr("Area personale", "My account", "Área personal")[lang]}
 				</a>
-				<p className="eyebrow">{course.short[lang]} · 2026/2027</p>
-				<h1>
-					{
-						tr(
-							"Domanda di ammissione",
-							"Application for admission",
-							"Solicitud de admisión",
-						)[lang]
-					}
-				</h1>
-				<p>{course.title[lang]}</p>
+				<div className="m5-heading">
+					<div>
+						<p className="eyebrow">{course.short[lang]} · 2026/2027</p>
+						<h1>
+							{
+								tr(
+									"Domanda di ammissione",
+									"Application for admission",
+									"Solicitud de admisión",
+								)[lang]
+							}
+						</h1>
+						<p>{course.title[lang]}</p>
+					</div>
+				</div>
 				{a && (a.submitted_at || !call?.active) ? (
 					<Receipt course={course.slug} a={a} lang={lang} user={user} />
 				) : (

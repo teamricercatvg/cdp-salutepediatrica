@@ -29,7 +29,7 @@ Consultare [Ammissioni](docs/m5/AMMISSIONI.md) per il modulo v3, la procedura ri
 | Componente | Tecnologia e collocazione |
 | --- | --- |
 | Frontend | Next.js 16.4.5, React/React DOM 19.2.8, TypeScript, App Router nella cartella `app/` |
-| Interfaccia attuale | Componenti React in `app/_components/`, CSS in `app/globals.css`, Manrope e DM Sans locali |
+| Interfaccia attuale | Componenti React in `app/_components/`, CSS in `app/globals.css`, Plus Jakarta Sans e DM Sans locali |
 | Hosting sito | Vercel, progetto `cdp-salutepediatrica`, piano Hobby; deploy automatici da GitHub |
 | Backend | Supabase self-hosted su Netcup, gestito da Coolify e Docker Compose; nessun progetto Supabase Cloud |
 | Database | PostgreSQL 15, immagine `supabase/postgres:15.8.1.085` |
@@ -114,3 +114,13 @@ i componenti interessati dalle modifiche della sessione corrente.
 - Il backup comprende cluster PostgreSQL fisico con WAL, dump logici, database Coolify, configurazione e Storage. Il ripristino fisico è stato verificato in un container isolato; consultare `INFRASTRUCTURE.md` prima di un recupero. Mai usare il database attivo per prove di ripristino.
 - M1 ha attivato la copia cifrata su Hetzner con una sola versione e verificato il recupero di database e Storage. Vedere la guida M1 per chiave e procedure.
 - Mailpit intercetta la posta di collaudo e un canale SMTP dedicato agli avvisi presidia i backup. Il mittente di accesso e candidatura è info@salutepediatricaglobale.it su Google Workspace. I flussi, ruoli e funzioni sono descritti nelle consegne M0, mentre schema SQL e implementazione appartengono alle milestone successive. Consultare il registro M0 per le conferme ancora necessarie. Non creare account studenti o dati di produzione per test.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

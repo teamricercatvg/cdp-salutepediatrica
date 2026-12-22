@@ -39,3 +39,25 @@ export async function manageCall(data: FormData) {
 			);
 	redirect(path + "&status=" + (result.ok ? "done" : "failed"));
 }
+
+export async function reviewClinical(data: FormData) {
+	const user = await signedIn();
+	if (!management(user)) redirect("/area");
+	const target = String(data.get("target"));
+	if (!/^[a-f0-9-]{36}$/.test(target)) redirect("/area");
+	const lang = locale(String(data.get("lang")));
+	const result = await backend(
+		"/rest/v1/rpc/review_clinical_document",
+		{
+			target,
+			slot: data.get("slot"),
+			outcome: data.get("decision"),
+			expected_file: data.get("file") || null,
+			expected_revision: Number(data.get("revision")),
+		},
+		user.token,
+	);
+	redirect(
+		`/area/domande/${target}?lang=${lang}&status=${result.ok ? "done" : "failed"}#clinical`,
+	);
+}

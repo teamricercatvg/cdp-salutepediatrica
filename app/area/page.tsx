@@ -185,7 +185,12 @@ export default async function Area({
 									{t.role}
 									<select name="role">{options}</select>
 								</label>
-								<button type="submit" name="operation" value="invite">
+								<button
+									className="btn primary"
+									type="submit"
+									name="operation"
+									value="invite"
+								>
 									{t.invite}
 								</button>
 							</form>

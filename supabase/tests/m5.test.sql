@@ -20,9 +20,14 @@ insert into profiles(id,display_name) values ('00000000-0000-4000-8000-000000000
 insert into staff_roles(person,role) values('00000000-0000-4000-8000-000000000103','manager');
 create function pg_temp.save_form(op text, rev int) returns jsonb language sql as $$
  select write_admission('00000000-0000-4000-8000-000000000101',(select edition from admission_calls where slug='medici'),rev,op,
- '{"privacy":true,"truth":true,"nationalities":["SV","IT"]}', 'v3','en','{"version":"v3"}','test.pdf')
+ '{"motivation":"Test","privacy":true,"truth":true,"clinicalNotice":true,"nationalities":["SV","IT"]}', 'v3','en','{"version":"v3"}','test.pdf')
 $$;
 select is(pg_temp.save_form('save',0)->>'revision','1','New draft');
+select throws_ok($$insert into applications(person,edition) select '00000000-0000-4000-8000-000000000101',edition from admission_calls where slug='infermieri'$$,'23505',null,'Second course cannot have another draft');
+set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000101';
+set local role authenticated;
+select is((select count(*) from admission_draft_counts()),0::bigint,'Candidates cannot read counts');
+reset role;
 select is(pg_temp.save_form('save',0)->>'error','conflict','Prevent stale write');
 select is(pg_temp.save_form('submit',1)->>'error','incomplete','CV required');
 select is(pg_temp.save_form('upload',1)->>'revision','2','Upload reservation');
@@ -30,11 +35,15 @@ select is(pg_temp.save_form('submit',2)->>'error','incomplete','CV must pass che
 set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000103';
 set local role authenticated;
 select is((select count(*) from applications where person='00000000-0000-4000-8000-000000000101'),0::bigint,'Manager cannot see unsubmitted draft');
+select ok(exists(select from admission_draft_counts() d join admission_calls c using(edition) where c.slug='medici' and d.total>=1),'Manager sees draft count');
 reset role;
 update documents set status='available' where uploader='00000000-0000-4000-8000-000000000101';
 update admission_calls set closes_at=now()-interval '5 seconds';
 select is(pg_temp.save_form('submit',2)->>'error','closed','Enforce deadline');
 update admission_calls set closes_at=now()+interval '1 day';
+select is(pg_temp.save_form('submit',2)->>'error','incomplete','EU application needs degree');
+insert into documents(application,uploader,admission_kind,original_name,status)
+select id,person,k,k||'.pdf','available' from applications cross join unnest(array['degreeCopy']) k where person='00000000-0000-4000-8000-000000000101';
 select is(pg_temp.save_form('submit',2)->>'submitted','true','Successful submit');
 select is(pg_temp.save_form('submit',2)->>'submitted','true','Retry returns same receipt');
 select is(pg_temp.save_form('save',3)->>'error','locked','No edits');

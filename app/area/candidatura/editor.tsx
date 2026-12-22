@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+	useEffect,
+	useMemo,
+	useSyncExternalStore,
+	useRef,
+	useState,
+} from "react";
 import type { Language, Translation } from "@/lib/site";
 import {
 	type Answers,
@@ -7,13 +13,16 @@ import {
 	type Rows,
 	type Files,
 	type AttachmentKind,
+	type ClinicalReview,
 	type WindowInfo,
 	type Field,
 	missingAttachments,
+	motivationLimit,
 	cleanAnswers,
 	countries,
 	dateTime,
 	lastOpenMinute,
+	todayRome,
 	issues,
 	notice,
 	noticeLink,
@@ -23,10 +32,16 @@ import {
 } from "@/lib/admissions/form";
 import { Summary } from "./summary";
 import { attachmentGuide } from "@/lib/admissions/attachments";
+import { ClinicalGuide, ClinicalLink } from "@/app/_components/clinical-guide";
 import { Attachments } from "./attachments";
 import { checkFiles, write } from "./actions";
 
 const errors: Record<string, Translation> = {
+	draftExists: t(
+		"Hai già una bozza per l’altro corso. Riprendila dall’area personale.",
+		"You already have a draft for the other course. Resume it in your account.",
+		"Ya tienes un borrador para el otro curso. Continúa en tu área personal.",
+	),
 	invalid: t(
 		"Controlla i valori inseriti.",
 		"Check the values entered.",
@@ -129,7 +144,7 @@ export function Editor({
 		[progress, setProgress] = useState<number | null>(null);
 	const [data, setData] = useState<Answers>(() =>
 		a && a.call_version !== call.version
-			? { ...initial, truth: false, privacy: false }
+			? { ...initial, truth: false, privacy: false, clinicalNotice: false }
 			: initial,
 	);
 	const [files, setFiles] = useState(initialFiles);
@@ -168,30 +183,7 @@ export function Editor({
 			heading.current?.scrollIntoView({ block: "start" });
 		});
 	}
-	useEffect(() => {
-		if (
-			!applicationId ||
-			busy ||
-			!Object.values(files).some((f) => f?.status === "pending")
-		)
-			return;
-		const timer = setInterval(() => {
-			void checkFiles(applicationId)
-				.then((latest) => {
-					if (!latest) return;
-					setFiles((current) => {
-						const next = { ...current };
-						for (const file of Object.values(latest)) {
-							if (file && current[file.admission_kind]?.id === file.id)
-								next[file.admission_kind] = file;
-						}
-						return next;
-					});
-				})
-				.catch(() => {});
-		}, 12000);
-		return () => clearInterval(timer);
-	}, [applicationId, files, busy]);
+	useFileStatus(applicationId, files, busy, setFiles);
 	async function save(
 		op: "save" | "submit" | "upload",
 		uploadFile?: { kind: AttachmentKind; pdf: File },
@@ -213,7 +205,7 @@ export function Editor({
 		setBusy(true);
 		setError("");
 		try {
-			const answers = cleanAnswers(data);
+			const answers = cleanAnswers(data, initial);
 			const result = await write({
 				owner,
 				op,
@@ -303,71 +295,21 @@ export function Editor({
 				</span>
 			</div>
 			<div className="m5-layout">
-				<aside>
-					<ol>
-						{sections.map((s, i) => (
-							<li key={s.it}>
-								<button
-									type="button"
-									disabled={busy}
-									aria-current={i === step ? "step" : undefined}
-									onClick={() => move(i)}
-								>
-									<span>{i + 1}</span> {s[lang]}
-									{i < 5 &&
-										i !== 3 &&
-										!missing.some((f) => f.section === i) &&
-										" ✓"}
-								</button>
-							</li>
-						))}
-					</ol>
-					<p>
-						{
-							t(
-								"Puoi salvare anche se mancano dati o allegati.",
-								"You can save even if information or documents are missing.",
-								"Puedes guardar aunque falten datos o documentos.",
-							)[lang]
-						}
-					</p>
-				</aside>
-				<div className="card stack m5-editor">
+				<StepIndex
+					lang={lang}
+					current={step}
+					onMove={move}
+					busy={busy}
+					missing={missing}
+				/>
+				<div className="m5-editor">
 					<h2 tabIndex={-1} ref={heading}>
+						<span aria-hidden="true">{stepNumber(step)}</span>{" "}
 						{sections[step][lang]}
 					</h2>
-					{step === 0 && (
-						<p>
-							{
-								t(
-									"Scrivi nome e cognome come sul documento di identità. I campi sono obbligatori salvo diversa indicazione.",
-									"Enter names as on your ID. Fields are required unless marked optional.",
-									"Escribe tu nombre y apellidos como en tu documento de identidad. Los campos son obligatorios salvo indicación contraria.",
-								)[lang]
-							}
-						</p>
-					)}
-					{step === 2 && (
-						<p>
-							{
-								t(
-									"Autovalutazione senza certificati o soglie di ammissione.",
-									"Self-assessment without certificates or admission thresholds.",
-									"Autoevaluación sin certificados ni niveles mínimos de admisión.",
-								)[lang]
-							}
-						</p>
-					)}
-					{step === 3 && (
-						<p>
-							{
-								t(
-									"Tutti i campi di questa sezione sono facoltativi e utili alla selezione.",
-									"Everything in this section is optional and helps with selection.",
-									"Toda esta sección es opcional y útil para la selección.",
-								)[lang]
-							}
-						</p>
+					<SectionHint step={step} lang={lang} />
+					{step === 1 && (
+						<ClinicalGuide course={call.slug} lang={lang} compact />
 					)}
 					{a && a.call_version !== call.version && saved === a.updated_at && (
 						<p>
@@ -381,47 +323,13 @@ export function Editor({
 						</p>
 					)}
 					<fieldset disabled={busy} className="m5-fields">
-						{visibleFields(data)
-							.filter((f) => f.section === step)
-							.map((f) => (
-								<div key={f.key} className="m5-field">
-									{f.key === "privacy" && (
-										<div className="stack m5-notice">
-											<strong>
-												{
-													t(
-														"Trattamento dei dati personali",
-														"Personal data processing",
-														"Tratamiento de datos personales",
-													)[lang]
-												}{" "}
-												· 2026/2027 · {t("pag. 9", "p. 9", "pág. 9")[lang]}
-											</strong>
-											<p>{notice[lang]}</p>
-											<a
-												className="text-link"
-												target="_blank"
-												rel="noreferrer"
-												href={noticeLink}
-											>
-												{
-													t(
-														"Informativa di Ateneo sul trattamento dei dati personali",
-														"University privacy notice",
-														"Información de la Universidad sobre protección de datos",
-													)[lang]
-												}
-											</a>
-										</div>
-									)}
-									<Input
-										f={f}
-										lang={lang}
-										value={data[f.key]}
-										update={(v) => set(f.key, v)}
-									/>
-								</div>
-							))}
+						<SectionFields
+							course={call.slug}
+							lang={lang}
+							step={step}
+							data={data}
+							onChange={set}
+						/>
 						{step === 1 && (
 							<Attachments
 								lang={lang}
@@ -574,9 +482,9 @@ export function Editor({
 					<p>
 						{
 							t(
-								"Dopo l’invio potrai rileggere i dati e scaricare gli allegati, ma non potrai più modificarli.",
-								"After submission, you can review your answers and download your documents, but you cannot change them.",
-								"Tras el envío podrás consultar los datos y descargar los documentos, pero ya no podrás modificarlos.",
+								"Dopo l’invio, i dati e gli allegati obbligatori resteranno invariati. Potrai caricare i documenti per la pratica clinica solo dopo la conferma di ammissione.",
+								"Your answers and required files are final after submission. You can upload clinical documents only after admission is confirmed.",
+								"Tras el envío, los datos y documentos obligatorios quedan fijos. Solo podrás subir los documentos para las prácticas clínicas tras la confirmación de tu admisión.",
 							)[lang]
 						}
 					</p>
@@ -623,18 +531,94 @@ type Control = {
 	value: Answers[string] | undefined;
 	update: (v: Answers[string]) => void;
 };
+function DateSelect({ f, lang, value, update }: Control) {
+	const [year = "", month = "", day = ""] = String(value ?? "").split("-");
+	const current = Number(todayRome().slice(0, 4));
+	const days = month
+		? new Date(Date.UTC(Number(year || 2000), Number(month), 0)).getUTCDate()
+		: 31;
+	const parts = [
+		{ key: "day", label: t("Giorno", "Day", "Día"), value: day, count: days },
+		{ key: "month", label: t("Mese", "Month", "Mes"), value: month, count: 12 },
+		{
+			key: "year",
+			label: t("Anno", "Year", "Año"),
+			value: year,
+			count: current - 1899,
+		},
+	];
+	return (
+		<fieldset>
+			<legend>{f.label[lang]}</legend>
+			<div className="m5-date">
+				{parts.map((part) => (
+					<label key={part.key}>
+						{part.label[lang]}
+						<select
+							id={part.key === "day" ? f.key : undefined}
+							name={f.key + "-" + part.key}
+							value={part.value}
+							onChange={(e) => {
+								const date = { year, month, day, [part.key]: e.target.value };
+								if (
+									date.month &&
+									Number(date.day) >
+										new Date(
+											Date.UTC(
+												Number(date.year || 2000),
+												Number(date.month),
+												0,
+											),
+										).getUTCDate()
+								)
+									date.day = "";
+								update(
+									date.year || date.month || date.day
+										? [date.year, date.month, date.day].join("-")
+										: "",
+								);
+							}}
+						>
+							<option value="">—</option>
+							{Array.from({ length: part.count }, (_, i) => {
+								const n = part.key === "year" ? current - i : i + 1;
+								return (
+									<option key={n} value={String(n).padStart(2, "0")}>
+										{n}
+									</option>
+								);
+							})}
+						</select>
+					</label>
+				))}
+			</div>
+		</fieldset>
+	);
+}
+// ICU data can differ between Node and the browser. Localize after hydration.
+const subscribe = () => () => {};
+function useLocalizedNames() {
+	return useSyncExternalStore(
+		subscribe,
+		() => true,
+		() => false,
+	);
+}
 function Input({ f, lang, value, update }: Control) {
+	const localized = useLocalizedNames();
 	const label =
 		f.label[lang] +
 		(f.optional && f.section !== 3
 			? " · " + t("facoltativo", "optional", "opcional")[lang]
 			: "");
+	if (f.kind === "date") return <DateSelect {...{ f, lang, value, update }} />;
 	if (f.kind === "country" || f.kind === "nationalities")
 		return <Country {...{ f, lang, value, update }} />;
 	if (f.kind === "checkbox")
 		return (
 			<label className="m5-check">
 				<input
+					id={f.key}
 					type="checkbox"
 					checked={value === true}
 					onChange={(e) => update(e.target.checked)}
@@ -644,12 +628,13 @@ function Input({ f, lang, value, update }: Control) {
 		);
 	if (f.kind === "levels")
 		return (
-			<fieldset>
+			<fieldset className="m5-levels">
 				<legend>{label}</legend>
-				{Object.entries(f.options ?? {}).map(([v, l]) => (
+				{Object.entries(f.options ?? {}).map(([v, l], i) => (
 					<label key={v} className="m5-check">
 						<input
 							type="radio"
+							id={i === 0 ? f.key : undefined}
 							name={f.key}
 							checked={value === v}
 							onChange={() => update(v)}
@@ -713,6 +698,46 @@ function Input({ f, lang, value, update }: Control) {
 			>,
 		) => update(e.target.value),
 	};
+	if (f.key === "motivation") {
+		const remaining = motivationLimit - props.value.length;
+		return (
+			<div className="m5-letter">
+				<label htmlFor={f.key}>{label}</label>
+				<small id="motivation-hint">
+					{f.hint?.[lang]}{" "}
+					{
+						t(
+							"Massimo 500 caratteri, spazi inclusi.",
+							"Maximum 500 characters, including spaces.",
+							"Máximo 500 caracteres, incluidos los espacios.",
+						)[lang]
+					}
+				</small>
+				<textarea
+					{...props}
+					required
+					rows={7}
+					maxLength={motivationLimit}
+					aria-describedby="motivation-hint motivation-counter"
+					aria-invalid={remaining < 0}
+				/>
+				<output id="motivation-counter" htmlFor={f.key} aria-live="polite">
+					{remaining < 0
+						? t(
+								"Caratteri da eliminare",
+								"Characters to remove",
+								"Caracteres por eliminar",
+							)[lang]
+						: t(
+								"Caratteri disponibili",
+								"Characters remaining",
+								"Caracteres disponibles",
+							)[lang]}
+					: {Math.abs(remaining)}
+				</output>
+			</div>
+		);
+	}
 	return (
 		<label htmlFor={f.key}>
 			{label}
@@ -720,11 +745,27 @@ function Input({ f, lang, value, update }: Control) {
 			{f.options ? (
 				<select {...props}>
 					<option value="">—</option>
-					{Object.entries(f.options).map(([v, l]) => (
-						<option key={v} value={v}>
-							{l[lang]}
+					{props.value && !Object.hasOwn(f.options, props.value) && (
+						<option disabled value={props.value}>
+							{props.value} ·{" "}
+							{t("Seleziona di nuovo", "Select again", "Vuelve a elegir")[lang]}
 						</option>
-					))}
+					)}
+					{Object.entries(f.options)
+						.sort(([a, x], [b, y]) =>
+							localized && f.options && "other" in f.options
+								? a === "other"
+									? 1
+									: b === "other"
+										? -1
+										: x[lang].localeCompare(y[lang], lang)
+								: 0,
+						)
+						.map(([v, l]) => (
+							<option key={v} value={v}>
+								{"other" in (f.options ?? {}) && !localized ? v : l[lang]}
+							</option>
+						))}
 				</select>
 			) : f.kind === "textarea" ? (
 				<textarea {...props} rows={5} maxLength={5000} />
@@ -740,68 +781,47 @@ function Input({ f, lang, value, update }: Control) {
 	);
 }
 function Country({ f, lang, value, update }: Control) {
-	const [filter, setFilter] = useState("");
+	const localized = useLocalizedNames();
 	const choices = useMemo(() => {
+		if (!localized) return countries.map((code) => ({ code, name: code }));
 		const names = new Intl.DisplayNames(lang, { type: "region" });
 		return countries
 			.map((code) => ({ code, name: names.of(code) ?? code }))
 			.sort((a, b) => a.name.localeCompare(b.name, lang));
-	}, [lang]);
+	}, [lang, localized]);
 	const multi = f.kind === "nationalities",
 		selected = (multi ? (value ?? []) : value ? [value] : []) as string[];
 	const remove = t("Rimuovi", "Remove", "Eliminar")[lang];
-	const norm = (s: string) =>
-		s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 	return (
 		<fieldset>
 			<legend>{f.label[lang]}</legend>
-			<div className="m5-country">
-				<input
-					type="search"
-					aria-label={
-						t("Cerca", "Search", "Buscar")[lang] + " · " + f.label[lang]
-					}
-					placeholder={
-						t("Cerca Paese", "Search countries", "Buscar país")[lang]
-					}
-					value={filter}
-					onChange={(e) => setFilter(e.target.value)}
-				/>
-				<select
-					aria-label={f.label[lang]}
-					name={f.key}
-					value={multi ? "" : String(value ?? "")}
-					onChange={(e) => {
-						if (multi && !e.target.value) return;
-						update(multi ? [...selected, e.target.value] : e.target.value);
-						setFilter("");
-					}}
-				>
-					<option value="">
-						{t("Seleziona", "Select", "Selecciona")[lang]}
-					</option>
-					{choices
-						.filter((c) =>
-							selected.includes(c.code)
-								? !multi
-								: norm(c.name).includes(norm(filter)) ||
-									c.code === filter.toUpperCase(),
-						)
-						.map((c) => (
-							<option key={c.code} value={c.code}>
-								{c.name}
-							</option>
-						))}
-				</select>
-			</div>
-			{multi && (
-				<div className="actions">
+			<select
+				id={f.key}
+				aria-label={f.label[lang]}
+				name={f.key}
+				value={multi ? "" : String(value ?? "")}
+				onChange={(e) => {
+					if (multi && !e.target.value) return;
+					update(multi ? [...selected, e.target.value] : e.target.value);
+				}}
+			>
+				<option value="">{t("Seleziona", "Select", "Selecciona")[lang]}</option>
+				{choices
+					.filter((c) => !multi || !selected.includes(c.code))
+					.map((c) => (
+						<option key={c.code} value={c.code}>
+							{c.name}
+						</option>
+					))}
+			</select>
+			{multi && selected.length > 0 && (
+				<div className="m5-nationalities">
 					{selected.map((code) => (
 						<button
 							type="button"
 							className="btn"
 							key={code}
-							title={remove}
+							aria-label={`${remove} ${choices.find((c) => c.code === code)?.name}`}
 							onClick={() => update(selected.filter((c) => c !== code))}
 						>
 							{choices.find((c) => c.code === code)?.name} ×
@@ -813,62 +833,444 @@ function Country({ f, lang, value, update }: Control) {
 	);
 }
 
+function stepNumber(i: number) {
+	return String(i + 1).padStart(2, "0");
+}
+
+function StepIndex({
+	lang,
+	current,
+	onMove,
+	busy,
+	missing,
+}: {
+	lang: Language;
+	current: number;
+	onMove?: (step: number) => void;
+	busy?: boolean;
+	missing?: Field[];
+}) {
+	const titles = onMove ? sections : sections.slice(0, 5);
+	const indexLabel = t(
+		"Sezioni della domanda",
+		"Application sections",
+		"Secciones de la solicitud",
+	)[lang];
+	return (
+		<aside className="m5-index">
+			<nav aria-label={indexLabel}>
+				<p className="eyebrow">{indexLabel}</p>
+				<ol>
+					{titles.map((title, i) => {
+						const complete =
+							missing && i < 5 && !missing.some((f) => f.section === i);
+						const item = (
+							<>
+								<span className="m5-number" aria-hidden="true">
+									{stepNumber(i)}
+								</span>
+								<span className="m5-step-name">{title[lang]}</span>
+								{complete && (
+									<span
+										role="img"
+										className="m5-done"
+										aria-label={t("Completata", "Complete", "Completada")[lang]}
+									>
+										✓
+									</span>
+								)}
+							</>
+						);
+						return (
+							<li key={title.it}>
+								{onMove ? (
+									<button
+										type="button"
+										disabled={busy}
+										aria-current={i === current ? "step" : undefined}
+										onClick={() => onMove(i)}
+										title={title[lang]}
+									>
+										{item}
+									</button>
+								) : (
+									<a
+										href={`#sezione-${i + 1}`}
+										aria-current={i === current ? "location" : undefined}
+										title={title[lang]}
+									>
+										{item}
+									</a>
+								)}
+							</li>
+						);
+					})}
+				</ol>
+			</nav>
+			{onMove && (
+				<p className="m5-save-hint">
+					{
+						t(
+							"Puoi salvare anche se mancano dati o allegati.",
+							"You can save even if information or documents are missing.",
+							"Puedes guardar aunque falten datos o documentos.",
+						)[lang]
+					}
+				</p>
+			)}
+		</aside>
+	);
+}
+
+function PreviewIndex({ lang }: { lang: Language }) {
+	const [current, setCurrent] = useState(0);
+
+	useEffect(() => {
+		const headings = Array.from(
+			document.querySelectorAll<HTMLElement>(".m5-preview h2"),
+		);
+		let offset = 0;
+		function update() {
+			const threshold = offset + 45;
+			let active = 0;
+			for (const [i, heading] of headings.entries()) {
+				if (heading.getBoundingClientRect().top <= threshold) active = i;
+			}
+			if (
+				window.scrollY + window.innerHeight >=
+				document.documentElement.scrollHeight - 1
+			) {
+				active = headings.length - 1;
+			}
+			setCurrent(active);
+		}
+		function resize() {
+			offset =
+				Number.parseFloat(
+					getComputedStyle(document.documentElement).scrollPaddingTop,
+				) || 0;
+			update();
+		}
+		resize();
+		window.addEventListener("scroll", update, { passive: true });
+		window.addEventListener("resize", resize);
+		return () => {
+			window.removeEventListener("scroll", update);
+			window.removeEventListener("resize", resize);
+		};
+	}, []);
+	return <StepIndex lang={lang} current={current} />;
+}
+
+function SectionHint({ step, lang }: { step: number; lang: Language }) {
+	return (
+		<>
+			{step === 0 && (
+				<p>
+					{
+						t(
+							"Scrivi nome e cognome come sul documento di identità. I campi sono obbligatori salvo diversa indicazione.",
+							"Enter names as on your ID. Fields are required unless marked optional.",
+							"Escribe tu nombre y apellidos como en tu documento de identidad. Los campos son obligatorios salvo indicación contraria.",
+						)[lang]
+					}
+				</p>
+			)}
+			{step === 2 && (
+				<p>
+					{
+						t(
+							"Autovalutazione senza certificati o soglie di ammissione.",
+							"Self-assessment without certificates or admission thresholds.",
+							"Autoevaluación sin certificados ni niveles mínimos de admisión.",
+						)[lang]
+					}
+				</p>
+			)}
+			{step === 3 && (
+				<p>
+					{
+						t(
+							"La lettera motivazionale è obbligatoria. Gli altri campi sono facoltativi.",
+							"The motivation letter is required. All other fields are optional.",
+							"La carta de motivación es obligatoria. Los demás campos son opcionales.",
+						)[lang]
+					}
+				</p>
+			)}
+		</>
+	);
+}
+
+function SectionFields({
+	course,
+	lang,
+	step,
+	data,
+	onChange,
+}: {
+	course: string;
+	lang: Language;
+	step: number;
+	data: Answers;
+	onChange: (key: string, value: Answers[string]) => void;
+}) {
+	return (
+		<>
+			{visibleFields(data)
+				.filter((f) => f.section === step)
+				.map((f) => (
+					<div key={f.key} className="m5-field" data-field={f.key}>
+						{f.key === "clinicalNotice" && (
+							<ClinicalLink course={course} lang={lang} />
+						)}
+						{f.key === "privacy" && (
+							<div className="stack m5-notice">
+								<strong>
+									{
+										t(
+											"Trattamento dei dati personali",
+											"Personal data processing",
+											"Tratamiento de datos personales",
+										)[lang]
+									}{" "}
+									· 2026/2027 · {t("pag. 9", "p. 9", "pág. 9")[lang]}
+								</strong>
+								<p>{notice[lang]}</p>
+								<a
+									className="text-link"
+									target="_blank"
+									rel="noreferrer"
+									href={noticeLink}
+								>
+									{
+										t(
+											"Informativa di Ateneo sul trattamento dei dati personali",
+											"University privacy notice",
+											"Información de la Universidad sobre protección de datos",
+										)[lang]
+									}
+								</a>
+							</div>
+						)}
+						<Input
+							f={f}
+							lang={lang}
+							value={data[f.key]}
+							update={(v) => onChange(f.key, v)}
+						/>
+					</div>
+				))}
+		</>
+	);
+}
+
 export function Preview({ lang }: { lang: Language }) {
 	const [answers, setAnswers] = useState<Answers>({});
 	const [course, setCourse] = useState("medici");
 	return (
-		<div className="stack">
-			<label>
-				{
-					t(
-						"Corso da visualizzare",
-						"Course to preview",
-						"Curso para la vista previa",
-					)[lang]
-				}
-				<select
-					name="previewCourse"
-					value={course}
-					onChange={(e) => setCourse(e.target.value)}
-				>
-					<option value="medici">
-						{t("Medici", "Doctors", "Médicos")[lang]}
-					</option>
-					<option value="infermieri">
-						{t("Infermieri", "Nurses", "Enfermería")[lang]}
-					</option>
-				</select>
-			</label>
-			{sections.slice(0, 5).map((title, i) => (
-				<section className="card m5-fields" key={title.it}>
-					<h2>{title[lang]}</h2>
-					{visibleFields(answers)
-						.filter((f) => f.section === i)
-						.map((f) => (
-							<div key={f.key} className="m5-field">
-								{f.key === "privacy" && (
-									<p>
-										{notice[lang]}{" "}
-										<a href={noticeLink} target="_blank" rel="noreferrer">
-											{noticeLink}
-										</a>
-									</p>
-								)}
-								<Input
-									f={f}
+		<>
+			<div className="m5-heading">
+				<div>
+					<p className="eyebrow">
+						{
+							t(
+								"Anteprima · Nessun salvataggio",
+								"Preview · No saving",
+								"Vista previa · Sin guardar",
+							)[lang]
+						}
+					</p>
+					<h1>
+						{
+							t(
+								"Domanda di ammissione",
+								"Application for admission",
+								"Solicitud de admisión",
+							)[lang]
+						}
+					</h1>
+				</div>
+				<label>
+					{
+						t(
+							"Corso da visualizzare",
+							"Course to preview",
+							"Curso para la vista previa",
+						)[lang]
+					}
+					<select
+						name="previewCourse"
+						value={course}
+						onChange={(e) => setCourse(e.target.value)}
+					>
+						<option value="medici">
+							{t("Medici", "Doctors", "Médicos")[lang]}
+						</option>
+						<option value="infermieri">
+							{t("Infermieri", "Nurses", "Enfermería")[lang]}
+						</option>
+					</select>
+				</label>
+			</div>
+			<div className="m5-layout">
+				<PreviewIndex lang={lang} />
+				<div className="m5-preview">
+					{sections.slice(0, 5).map((title, i) => (
+						<section
+							className="m5-editor"
+							key={title.it}
+							aria-labelledby={`sezione-${i + 1}`}
+						>
+							<h2 id={`sezione-${i + 1}`} tabIndex={-1}>
+								<span aria-hidden="true">{stepNumber(i)}</span> {title[lang]}
+							</h2>
+							<SectionHint lang={lang} step={i} />
+							{i === 1 && <ClinicalGuide course={course} lang={lang} compact />}
+							<div className="m5-fields">
+								<SectionFields
+									course={course}
 									lang={lang}
-									value={answers[f.key]}
-									update={(v) =>
-										setAnswers((old) => changeAnswer(old, f.key, v))
+									step={i}
+									data={answers}
+									onChange={(key, v) =>
+										setAnswers((old) => changeAnswer(old, key, v))
 									}
 								/>
+								{i === 1 && (
+									<Attachments lang={lang} course={course} answers={answers} />
+								)}
 							</div>
-						))}
-					{i === 1 && (
-						<Attachments lang={lang} course={course} answers={answers} />
-					)}
-				</section>
-			))}
-		</div>
+						</section>
+					))}
+				</div>
+			</div>
+		</>
+	);
+}
+
+function useFileStatus(
+	applicationId: string | undefined,
+	files: Files,
+	busy: boolean,
+	setFiles: React.Dispatch<React.SetStateAction<Files>>,
+) {
+	useEffect(() => {
+		if (
+			!applicationId ||
+			busy ||
+			!Object.values(files).some((f) => f?.status === "pending")
+		)
+			return;
+		const timer = setInterval(() => {
+			void checkFiles(applicationId)
+				.then((latest) => {
+					if (!latest) return;
+					setFiles((current) => {
+						const next = { ...current };
+						for (const file of Object.values(latest)) {
+							if (file && current[file.admission_kind]?.id === file.id)
+								next[file.admission_kind] = file;
+						}
+						return next;
+					});
+				})
+				.catch(() => {});
+		}, 12000);
+		return () => clearInterval(timer);
+	}, [applicationId, files, busy, setFiles]);
+}
+export function ClinicalUploads({
+	lang,
+	course,
+	initialFiles,
+	reviews,
+	staffTarget,
+	answers,
+	owner,
+	edition,
+	revision,
+	id,
+}: {
+	lang: Language;
+	course: string;
+	initialFiles: Files;
+	reviews: ClinicalReview[];
+	staffTarget?: string;
+	answers: Answers;
+	owner?: string;
+	edition: string;
+	revision: number;
+	id: string;
+}) {
+	const [files, setFiles] = useState(initialFiles);
+	const [active, setActive] = useState<AttachmentKind>();
+	const [progress, setProgress] = useState<number | null>(null);
+	const [error, setError] = useState("");
+	const [busy, setBusy] = useState(false);
+	useFileStatus(id, files, busy, setFiles);
+	async function send(kind: AttachmentKind, pdf: File) {
+		if (!owner || busy) return;
+		setActive(kind);
+		setError("");
+		if (
+			pdf.size < 5 ||
+			pdf.size > 20971520 ||
+			!pdf.name.toLowerCase().endsWith(".pdf")
+		) {
+			setError("file");
+			return;
+		}
+		setBusy(true);
+		try {
+			const result = await write({
+				op: "supplement",
+				owner,
+				edition,
+				revision,
+				lang,
+				version: "",
+				answers: {},
+				kind,
+				filename: pdf.name,
+			});
+			if (result.file_id) {
+				const file = {
+					id: result.file_id,
+					original_name: pdf.name,
+					admission_kind: kind,
+					status: "pending" as const,
+				};
+				setFiles((old) => ({ ...old, [kind]: file }));
+			}
+			if (result.error || !result.upload) {
+				setError(result.error ?? "failed");
+				return;
+			}
+			setProgress(0);
+			await upload(result.upload, pdf, setProgress);
+		} catch {
+			setError("upload");
+		} finally {
+			setProgress(null);
+			setBusy(false);
+		}
+	}
+	return (
+		<fieldset disabled={busy}>
+			<Attachments
+				clinicalOnly
+				reviews={reviews}
+				staffTarget={staffTarget}
+				lang={lang}
+				course={course}
+				answers={answers}
+				files={files}
+				active={active}
+				progress={progress}
+				error={errors[error]?.[lang]}
+				onUpload={owner ? send : undefined}
+			/>
+		</fieldset>
 	);
 }

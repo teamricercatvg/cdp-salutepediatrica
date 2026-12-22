@@ -18,25 +18,26 @@ In **Apertura e scadenze**, compilare per ciascun corso il codice e la versione 
 
 ## Allegati e cittadinanze
 
+Per entrambi i corsi la lettera motivazionale è obbligatoria all’invio. Si scrive in **Esperienze e motivazione**, massimo 500 caratteri inclusi gli spazi, con contatore dei caratteri disponibili. Non serve un PDF. I PDF delle lettere già inviate restano consultabili nella ricevuta originale.
+
 La regola indicata dal responsabile del progetto il 17 dicembre 2026 integra il modulo v3. La fonte per gli allegati è il §1.5 di *Perfil del Estudiante*, pagine 2 e 5. Per provare i due elenchi in anteprima scegliere il corso e aggiungere una cittadinanza nei dati personali.
 
-- Chi dichiara almeno una cittadinanza UE presenta il solo CV. La residenza resta rilevante per le domande sul visto e sulle esperienze, indipendentemente dal percorso documentale.
-- Per chi dichiara solo cittadinanze extra UE servono tutte le nove voci, compreso il CV. L’autorizzazione istituzionale e l’impegno personale sono richiesti già all’invio per espressa indicazione del responsabile, in anticipo rispetto alla nota del §1.5.
+- Chi dichiara almeno una cittadinanza UE allega CV e prova del titolo. La segreteria potrà richiedere documento d’identità, iscrizione professionale, certificato con durata ed esami, eventuale abilitazione separata e copertura assicurativa dopo la conferma di ammissione. Questa configurazione è da confermare con la segreteria. La residenza resta rilevante per le domande sul visto e sulle esperienze, indipendentemente dal percorso documentale.
+- Per chi dichiara solo cittadinanze extra UE servono tutte le otto voci, compreso il CV. L’autorizzazione istituzionale e l’impegno personale sono richiesti già all’invio per espressa indicazione del responsabile, in anticipo rispetto alla nota del §1.5.
 - I candidati indicano il Paese di esercizio e quello del titolo professionale, distinto dal titolo più alto dichiarato nella scheda. Si accettano i documenti equivalenti del Paese di esercizio. Se i due Paesi differiscono, il riconoscimento del titolo diventa un PDF aggiuntivo obbligatorio (1b).
-- Il sistema controlla presenza, stato della scansione e associazione alla domanda. La segreteria verifica contenuto, leggibilità, firme, validità, equivalenze e limite di una pagina della lettera di motivazione. I sei mesi di validità residua del passaporto sono una raccomandazione.
+- Il sistema controlla presenza, stato della scansione e associazione alla domanda. La segreteria verifica contenuto, leggibilità, firme, validità, ed equivalenze. I sei mesi di validità residua del passaporto sono una raccomandazione.
 
 | Voce | Documento richiesto per il percorso extra UE |
 | --- | --- |
 | 1 | Titolo di Medicina o Infermieristica, fronte e retro |
 | 1b | Riconoscimento nel Paese di esercizio, se il titolo proviene da un altro Paese |
-| 2 | Tesserino JVPM per medici o JVPE per infermieri, fronte e retro, o attestazione d’iscrizione |
-| 3 | DUI o documento d’identità equivalente, fronte e retro |
+| 2 | Tesserino professionale del Paese di esercizio, fronte e retro, o attestazione d’iscrizione |
+| 3 | Documento d’identità valido, fronte e retro |
 | 4 | Pagina dei dati personali del passaporto |
 | 5 | Attestazione di lavoro recente |
 | 6 | Curriculum aggiornato |
-| 7 | Lettera di motivazione |
-| 8 | Lettera di autorizzazione istituzionale firmata |
-| 9 | Lettera di impegno personale firmata |
+| 7 | Lettera di autorizzazione istituzionale firmata |
+| 8 | Lettera di impegno personale firmata |
 
 La migrazione `20261217050200_admission_files.sql` associa a ogni documento corrente una voce univoca per domanda e conserva il riferimento al CV per compatibilità. La procedura di scrittura ricalcola l’elenco, verifica proprietà e disponibilità dei PDF e congela la domanda. Una sostituzione richiede una nuova scansione. Se cambiano le cittadinanze o i Paesi, solo gli allegati applicabili al momento dell’invio sono inclusi nella ricevuta e accessibili alla segreteria. La rimozione dal fascicolo non elimina gli oggetti dallo Storage. Prima di aprire verificare conservazione e informativa anche per documenti d’identità e passaporti.
 
@@ -57,3 +58,35 @@ Manager e amministratori entrano nel pannello con collegamenti alle ammissioni, 
 Eseguire `npm ci`, `npm run check`, `npm run test:browser`, `python3 -m unittest discover -s scripts/m5`. Con Docker locale dedicato, Supabase CLI e psql eseguire `supabase start`, `supabase test db` e `bash scripts/m5/local-flow.sh`. Quest’ultimo richiede un ambiente locale usa e getta con Mailpit e Chromium, apre le finestre locali, crea dati sintetici e simula la promozione dopo il caricamento reale nello Storage locale. Verificare separatamente i parser con `scripts/m2/test_scan.py` nell’immagine dello scanner senza rete e con le firme aggiornate. Le prove locali non dimostrano consegna a caselle esterne o login con un profilo Google reale.
 
 In caso di regressione il responsabile disattiva le finestre, arresta il timer delle notifiche se necessario e ripristina il deployment precedente su Vercel (riferimento Git antecedente `881a9cf`). La migrazione lascia i dati nel database. Non annullarla con reset o rimozione delle tabelle. Per il recupero seguire M1 su una copia isolata, riconciliare Storage e coda, poi riattivare i servizi dopo le verifiche.
+
+## Bozza unica e conteggi
+
+La migrazione `20261217050500_single_draft.sql` limita a una la bozza per persona tra tutti i corsi. Dopo l’invio si può iniziare l’altro corso, se aperto. Prima del rilascio verificare in ambiente autorizzato che la query seguente restituisca zero. Se esistono duplicati l’indice non si crea. Non eliminare bozze automaticamente.
+
+```sql
+select count(*) from (
+  select person from public.applications where state='draft'
+  group by person having count(*) > 1
+) as duplicates;
+```
+
+La funzione `admission_draft_counts` restituisce a manager e admin soltanto i totali per edizione. Il pannello distingue un conteggio non disponibile da zero bozze. Le regole di lettura delle domande e degli allegati restano invariate.
+
+In sviluppo, `/anteprima-m5` mostra il modulo senza salvataggio e senza dati reali. Le anteprime mostrano in sequenza le cinque sezioni compilabili. L’indice laterale su computer e la barra numerata su telefono portano alla sezione scelta. Nella domanda del candidato gli stessi campi sono divisi in passaggi, seguiti dal riepilogo. La spunta segnala le sezioni senza dati o allegati mancanti, mentre lo stato di salvataggio della bozza è indicato accanto ai comandi. In produzione usare l’anteprima riservata allo staff. Le date usano giorno, mese e anno dal 1900 all’anno corrente. La durata è da 1 a 24 anni o semestri. Per i vecchi valori liberi fuori elenco è possibile salvare la bozza, ma prima dell’invio occorre scegliere una voce.
+
+
+## Documenti per la fase clinica
+
+Le pagine del corso e delle ammissioni, il modulo e la ricevuta degli ammessi rimandano alle guide in `public/guide/`. Si rigenerano con `python3 scripts/m5/clinical-guides.py` (ReportLab). Le guide derivano dalla sintesi in spagnolo, dai modelli per le due professioni e dall’Allegato S, con indicazioni generali per Paese del titolo e Paese di esercizio. Gli originali di lavoro sono esclusi da Git e dai deploy manuali. Accanto alla guida e nella sezione dopo l’ammissione ogni corso propone il proprio Modello S in italiano, in formato Word (`public/guide/modello-s-medici.doc` e `public/guide/modello-s-infermieri.doc`). Il modello per medici è la domanda per la procedura riservata ai medici senza cittadinanza UE con qualifica conseguita fuori dall’UE. Il modello per infermieri è un modulo interno indirizzato alla segreteria del corso di Tor Vergata. La segreteria e la struttura ospitante confermano gli adempimenti per ciascun profilo infermieristico.
+
+Il [Ministero della Salute](https://www.salute.gov.it/new/it/servizi-online/profs-rtenc-s/autorizzazione-temporanea-allo-svolgimento-di-attivita-clinica-di/) descrive il Modello S per medici. La scheda infermieristica adatta la sintesi e i requisiti dell’Allegato S. Confermare con la struttura ospitante la procedura e il modulo infermieristico prima dell’uso ufficiale. Restano da verificare A08, trattamento, conservazione e canale per i certificati sugli impedimenti penali prima della raccolta reale.
+
+Nel modulo v3.1 la presa visione è obbligatoria all’invio. Restano invariati gli allegati per la selezione. Le nuove ricevute conservano il testo e l’identificativo della guida per corso e lingua. I certificati con limite di tre mesi vanno richiesti in funzione della data prevista per la domanda di autorizzazione.
+
+Applicare in sequenza le migrazioni 50600 e 50700 prima del rilascio. La seconda riserva i caricamenti clinici allo stato `admitted`, anche a bando chiuso. L’esito di ammissione resta di competenza della procedura di selezione M6. La richiesta di integrazione della candidatura non abilita i caricamenti clinici.
+
+Dopo l’ammissione, manager e admin selezionano nel dettaglio della domanda le voci da presentare o non applicabili. Il candidato vede le voci configurate nell’area personale. Solo i file richiesti, in verifica o da integrare sono caricabili. La scansione tecnica non valida un documento. La validazione manuale è associata al PDF corrente. Per riaprire una voce validata selezionare «Da integrare». La sostituzione avvia una nuova verifica. Il registro di audit conserva le decisioni. Queste operazioni non rilasciano autorizzazioni cliniche e non cambiano la domanda originaria.
+
+La lista clinica completa è proposta alla segreteria per sole cittadinanze extra UE e titolo professionale extra UE. Per gli altri profili si mantengono le voci di base pertinenti senza duplicare gli allegati di ammissione. Bollo e dichiarazione del direttore non prevedono caricamento da parte del candidato.
+
+Anteprima esclusivamente in sviluppo su `/anteprima-m5` per il modulo e `/anteprima-m5?fase=clinica&corso=infermieri` per gli stati simulati, senza invii o salvataggi.

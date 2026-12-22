@@ -16,3 +16,7 @@ supabase/.temp/
 __pycache__/
 test-results/
 playwright-report/
+
+/Documentazione richiesta dal ministero per autorizzazione temporanea/
+
+/pubblica-cdp.command

@@ -130,7 +130,9 @@ try {
 	await btn("Salva bozza").click();
 	await expect(page.locator(".m5-controls")).toContainText("Bozza salvata");
 	await expect(page.locator(".m5-missing")).toContainText("Data di nascita");
-	await fill("birthDate", "1990-04-04");
+	await choose("birthDate-year", "1990");
+	await choose("birthDate-month", "04");
+	await choose("birthDate-day", "04");
 	await choose("birthCountry", "SV");
 	await choose("nationalities", "SV");
 	if (eu) await choose("nationalities", "IT");
@@ -141,7 +143,7 @@ try {
 	await screenshot("form");
 	await page.getByRole("link", { name: "ES", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("lang", "es");
-	await expect(field("birthDate")).toHaveValue("1990-04-04");
+	await expect(field("birthDate-year")).toHaveValue("1990");
 	await page.reload();
 	await expect(field("birthCity")).toHaveValue("San Salvador");
 	await page.getByRole("link", { name: "EN", exact: true }).click();
@@ -150,22 +152,32 @@ try {
 	if (!eu) {
 		await choose("practiceCountry", mobile ? "GT" : "SV");
 		await choose("professionalDegreeCountry", "SV");
-		await expect(page.locator(".m5-attachments")).toContainText(
-			mobile ? "JVPE" : "JVPM",
-		);
 	}
-	const nr = eu ? 1 : mobile ? 10 : 9;
-	await expect(page.locator('input[type="file"]')).toHaveCount(nr);
+	await expect(page.locator('.m5-optional a[href^="/guide/attivita-clinica-"]')).toHaveAttribute(
+		"href",
+		`/guide/attivita-clinica-${slug}-en.pdf`,
+	);
+	await expect(page.locator('[data-phase="clinical"]')).toHaveCount(0);
+	await expect(page.locator('.m5-optional a[href^="/guide/modello-s-"]')).toHaveAttribute(
+		"href",
+		`/guide/modello-s-${slug}.pdf`,
+	);
+	const nr = eu ? 2 : mobile ? 9 : 8;
+	await expect(
+		page.locator('[data-phase=required] input[type="file"]'),
+	).toHaveCount(nr);
 	await choose("profession", mobile ? "nurse" : "doctor");
 	await fill("degree", "Licenciatura");
 	await fill("university", "Universidad Ejemplo");
-	await fill("degreeDate", "2019-10-10");
+	await choose("degreeDate-year", "2019");
+	await choose("degreeDate-month", "10");
+	await choose("degreeDate-day", "10");
 	await fill("faculty", "Salud");
-	await fill("duration", "5");
+	await choose("duration", "5");
 	await choose("unit", "years");
 	await choose("awarded", "abroad");
-	await fill("degreeLanguage", "Español");
-	await fill("transcriptLanguage", "Español");
+	await choose("degreeLanguage", "es");
+	await choose("transcriptLanguage", "es");
 	const input = field("file-cv");
 	await input.setInputFiles({
 		name: "bad.txt",
@@ -221,19 +233,24 @@ try {
 	await step(3);
 	await btn("+ Add entry").nth(3).click();
 	await page.locator(".m5-row input").first().fill("Example Clinic");
+	await fill("motivation", "A".repeat(501));
+	await expect(field("motivation")).toHaveValue("A".repeat(500));
+	await expect(page.locator("#motivation-counter")).toContainText(
+		"Characters remaining: 0",
+	);
 	await fill("motivation", "Motivación con acentos");
 	await step(4);
 	await expect(page.locator("input[type=checkbox]:checked")).toHaveCount(0);
 	for (const box of await page.locator("input[type=checkbox]").all())
 		await box.check();
 	await btn("Save and continue").click();
-	if (!eu) {
+	{
 		await expect(btn("Confirm and submit")).toBeDisabled();
 		await expect(page.locator(".m5-missing li")).toHaveCount(nr - 1);
 		await page.locator(".m5-missing button").first().click();
 		await expect(field("file-degreeCopy")).toBeFocused();
 		const fileNames = await page
-			.locator('input[type="file"]')
+			.locator('[data-phase=required] input[type="file"]')
 			.evaluateAll((list) => list.map((e) => e.name.slice(5)));
 		await screenshot("attachments");
 		const id = sql("select id from applications where cv='" + cv + "'");
@@ -267,7 +284,7 @@ try {
 				{ "content-type": "application/pdf" },
 			);
 			assert(accepted.ok);
-			if (kind !== "commitment")
+			if (kind !== (eu ? "degreeCopy" : "commitment"))
 				sql(
 					"update public.documents set status='available' where id='" +
 						key +
@@ -279,12 +296,14 @@ try {
 		await expect(btn("Confirm and submit")).toBeDisabled();
 		await expect(page.locator(".m5-missing li")).toHaveCount(1);
 		await expect(page.locator(".m5-missing")).toContainText(
-			"Personal commitment letter",
+			eu ? "Medical degree" : "Personal commitment letter",
 		);
 		sql(
 			"update public.documents set status='available' where application='" +
 				id +
-				"' and admission_kind='commitment'",
+				"' and admission_kind='" +
+				(eu ? "degreeCopy" : "commitment") +
+				"'",
 		);
 		console.log("Blocked until final letter passed verification", slug, nr);
 	}
@@ -344,23 +363,38 @@ try {
 	).toBeVisible();
 	await screenshot("staff");
 	await page.goto("/area/domande/anteprima?lang=it");
-	await expect(page.locator("main input[type=file]")).toBeDisabled();
+	await expect(page.locator("#clinicalNotice")).toBeVisible();
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(2);
 	await expect(page.locator("main form")).toHaveCount(0);
+	const previewSteps = page.locator(".m5-index a");
+	await expect(previewSteps).toHaveCount(5);
+	await previewSteps.nth(3).click();
+	await expect(previewSteps.nth(3)).toHaveAttribute("aria-current", "location");
+	await expect(page.locator("#motivation")).toBeInViewport();
+	await previewSteps.first().click();
+	await previewSteps.nth(1).click();
+	await expect(page.locator('.m5-optional a[href^="/guide/attivita-clinica-"]')).toBeInViewport();
+	await expect(previewSteps.nth(1)).toHaveAttribute("aria-current", "location");
+	await previewSteps.first().click();
 	await choose("residence", "SV");
 	await expect(field("visa")).toBeVisible();
 	await choose("residence", "IT");
 	await expect(field("visa")).toHaveCount(0);
 	await choose("nationalities", "SV");
-	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(9);
-	await expect(page.locator(".m5-attachments")).toContainText("JVPM");
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(8);
+	await expect(page.locator(".m5-attachments")).toContainText(
+		"Titolo di laurea in Medicina",
+	);
 	await choose("previewCourse", "infermieri");
-	await expect(page.locator(".m5-attachments")).toContainText("JVPE");
+	await expect(page.locator(".m5-attachments")).toContainText(
+		"Titolo di laurea in Infermieristica",
+	);
 	await choose("practiceCountry", "SV");
 	await choose("professionalDegreeCountry", "IT");
-	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(10);
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(9);
 	await screenshot("preview");
 	await choose("nationalities", "FR");
-	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(1);
+	await expect(page.locator("main input[type=file]:disabled")).toHaveCount(2);
 	await page.goto("/area/domande?lang=it&search=" + name);
 	await expect(page.locator(".m5-list")).toHaveCount(1);
 	await page.locator(".m5-list").click();
@@ -386,6 +420,7 @@ try {
 	await expect(page.locator(".m5-events")).toContainText(
 		"Contatta la segreteria",
 	);
+	await expect(page.locator("#clinical")).toHaveCount(0);
 	console.log(
 		"Staff preview, filters, request and read-only timeline passed",
 		slug,

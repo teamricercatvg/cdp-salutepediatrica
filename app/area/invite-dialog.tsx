@@ -15,7 +15,7 @@ export function InviteDialog({
 	return (
 		<>
 			<button
-				className="invite-trigger"
+				className="btn primary invite-trigger"
 				type="button"
 				aria-haspopup="dialog"
 				onClick={() => dialog.current?.showModal()}

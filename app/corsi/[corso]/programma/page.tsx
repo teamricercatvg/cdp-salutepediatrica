@@ -22,7 +22,7 @@ export default async function Program({ params }: CourseRoute) {
 			<Trail
 				lang={lang}
 				items={[
-					[nav["/corsi"][lang], "/#corsi"],
+					[nav["/corsi"][lang], "/corsi"],
 					[c.short[lang], coursePath(c)],
 					[labels.program[lang]],
 				]}

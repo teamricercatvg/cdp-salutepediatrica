@@ -31,6 +31,8 @@ export const config = {
 		"/corsi/:path*",
 		"/ammissioni/:path*",
 		"/chi-siamo",
+		"/news",
+		"/anteprima-m5",
 		"/contatti",
 		"/informazioni",
 		"/login",

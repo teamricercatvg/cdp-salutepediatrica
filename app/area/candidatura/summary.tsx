@@ -45,8 +45,13 @@ export function Summary({
 							{items.map((f) => {
 								const value = a[f.key];
 								let label = f.label[lang];
-								if (accepted && (f.key === "truth" || f.key === "privacy"))
-									label = accepted[f.key];
+								if (
+									accepted &&
+									(f.key === "truth" ||
+										f.key === "privacy" ||
+										f.key === "clinicalNotice")
+								)
+									label = accepted[f.key] ?? label;
 								return (
 									<div key={f.key}>
 										<dt>{label}</dt>
@@ -73,7 +78,8 @@ export function Summary({
 																.map((c) => names.of(c))
 																.join(", ")
 														: f.options
-															? f.options[String(value)]?.[lang]
+															? (f.options[String(value)]?.[lang] ??
+																String(value))
 															: f.kind === "checkbox"
 																? t("Confermata", "Confirmed", "Confirmada")[
 																		lang
@@ -84,7 +90,14 @@ export function Summary({
 								);
 							})}
 							{i === 1 &&
-								requiredAttachments(a).map((kind) => {
+								[
+									...requiredAttachments(a).filter(
+										(k) => !accepted || files[k],
+									),
+									...(accepted && files.motivationLetter
+										? ["motivationLetter" as const]
+										: []),
+								].map((kind) => {
 									const file = files[kind];
 									return (
 										<div key={kind}>

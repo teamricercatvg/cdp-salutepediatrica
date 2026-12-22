@@ -1,3 +1,5 @@
+import { attachmentGuide } from "@/lib/admissions/attachments";
+import { ClinicalGuide } from "@/app/_components/clinical-guide";
 import { windows, signup, closed } from "@/lib/admissions/server";
 import { dateTime, lastOpenMinute } from "@/lib/admissions/form";
 import { cookies } from "next/headers";
@@ -8,15 +10,7 @@ import {
 	coursePath,
 	admissionPath,
 } from "@/lib/courses";
-import {
-	language,
-	labels,
-	tr,
-	pageMeta,
-	nav,
-	url,
-	university,
-} from "@/lib/site";
+import { language, labels, tr, pageMeta, nav, url } from "@/lib/site";
 import { languages } from "@/lib/access-copy";
 
 export async function generateMetadata({ params }: CourseRoute) {
@@ -35,6 +29,7 @@ export default async function Call({ params }: CourseRoute) {
 	const lang = await language(),
 		c = findCourse((await params).corso);
 	const call = (await windows()).find((w) => w.slug === c.slug);
+	const guide = attachmentGuide(c.slug);
 	const logged = (await cookies()).has("cdp_session");
 	return (
 		<Site path={admissionPath(c)} lang={lang}>
@@ -68,52 +63,110 @@ export default async function Call({ params }: CourseRoute) {
 							{lastOpenMinute(call.closes_at, lang)} (
 							{tr("ora di Roma", "Rome time", "hora de Roma")[lang]})
 						</p>
-						{call.active && (
-							<>
-								<p>
-									{
-										tr(
-											"Verifica l’email e allega il CV. Se non hai una cittadinanza UE, prepara tutti i nove documenti richiesti, incluso il CV, e il riconoscimento del titolo se applicabile. Ogni allegato va in un PDF separato. Puoi salvare e riprendere la bozza.",
-											"Verify your email and attach your CV. If you have no EU citizenship, prepare all nine required documents, including your CV, plus proof of degree recognition if applicable. Use a separate PDF for each. You can save and resume your draft.",
-											"Verifica tu correo y adjunta tu CV. Si no tienes ciudadanía de la UE, prepara los nueve documentos obligatorios, incluido el CV, y la constancia de reconocimiento si corresponde. Usa un PDF por documento. Puedes guardar y retomar el borrador.",
-										)[lang]
-									}
-								</p>
-								{logged && (
-									<a className="btn primary" href={url("/area", lang)}>
-										{languages[lang].area}
-									</a>
-								)}
-							</>
+						{call.active && logged && (
+							<a className="btn primary" href={url("/area", lang)}>
+								{languages[lang].area}
+							</a>
 						)}
 					</div>
 				) : (
 					<p className="lead">
 						{
 							tr(
-								"Il bando di Ateneo 2026/27 è pubblicato. Per questo corso attendiamo la conferma delle date e delle modalità di candidatura. Al momento non puoi inviare la domanda da questo sito.",
-								"The university has published the 2026/27 call. Application dates and instructions for this course are awaiting confirmation. You cannot currently apply through this site.",
-								"La Universidad ha publicado la convocatoria 2026/27. Las fechas y el procedimiento para este curso están pendientes de confirmación. Por ahora no se pueden enviar solicitudes desde este sitio.",
+								"Le date di apertura e chiusura sono da confermare. Puoi già registrarti e preparare i documenti.",
+								"Application dates are awaiting confirmation. You can already register and prepare your documents.",
+								"Las fechas están pendientes de confirmación. Ya puedes registrarte y preparar tus documentos.",
 							)[lang]
 						}
 					</p>
 				)}
 				<p>
 					{
+						(c.slug === "medici" ? labels.medicalDegree : labels.nursingDegree)[
+							lang
+						]
+					}{" "}
+					{
 						tr(
-							"Consulta la scheda del corso per i requisiti e l’Allegato 2 del bando per scadenze e importi.",
-							"See the course page for entry requirements and Annex 2 of the call for deadlines and fees.",
-							"Consulta la ficha del curso para los requisitos y el anexo 2 de la convocatoria para los plazos e importes.",
+							"La quota di iscrizione è da confermare.",
+							"The enrolment fee is awaiting confirmation.",
+							"El importe de la matrícula está pendiente de confirmación.",
+						)[lang]
+					}
+				</p>
+				<section className="stack" id="documenti">
+					<h2>{labels.documents[lang]}</h2>
+					<p>
+						{
+							tr(
+								"Prepara un PDF separato per ogni documento, fino a 20 MB ciascuno. Scrivi la motivazione direttamente nel modulo, in massimo 500 caratteri inclusi gli spazi.",
+								"Prepare a separate PDF for each document, up to 20 MB each. Enter your motivation in the form using up to 500 characters including spaces.",
+								"Prepara un PDF por documento, de hasta 20 MB cada uno. Escribe tu motivación en el formulario en un máximo de 500 caracteres, incluidos los espacios.",
+							)[lang]
+						}
+					</p>
+					<h3>{tr("Per tutti", "For everyone", "Para todos")[lang]}</h3>
+					<ul>
+						{(["cv", "degreeCopy"] as const).map((k) => (
+							<li key={k}>
+								<strong>{guide[k].label[lang]}</strong> · {guide[k].hint[lang]}
+							</li>
+						))}
+					</ul>
+					<h3>
+						{
+							tr(
+								"In più, se non hai alcuna cittadinanza UE",
+								"Additional documents if you hold no EU citizenship",
+								"Documentos adicionales si no tienes ninguna ciudadanía de la UE",
+							)[lang]
+						}
+					</h3>
+					<ul>
+						{(
+							[
+								"registration",
+								"identity",
+								"passport",
+								"employment",
+								"endorsement",
+								"commitment",
+							] as const
+						).map((k) => (
+							<li key={k}>
+								<strong>{guide[k].label[lang]}</strong> · {guide[k].hint[lang]}
+							</li>
+						))}
+					</ul>
+					<p>
+						{
+							tr(
+								"Se eserciti in un Paese diverso da quello in cui hai conseguito il titolo, allega anche il riconoscimento del titolo nel Paese di esercizio.",
+								"If you practise in a different country from the one that issued your degree, also attach proof of recognition in the country where you practise.",
+								"Si ejerces en un país distinto al que expidió tu título, adjunta también la constancia de reconocimiento en el país donde ejerces.",
+							)[lang]
+						}
+					</p>
+				</section>
+				<h2>
+					{
+						tr(
+							"Come inviare la domanda",
+							"How to submit your application",
+							"Cómo enviar la solicitud",
+						)[lang]
+					}
+				</h2>
+				<p>
+					{
+						tr(
+							"Quando le candidature sono aperte, accedi all’area riservata e scegli il corso. Puoi salvare la bozza e riprenderla più tardi. Dopo aver compilato il modulo e caricato i PDF, controlla il riepilogo e conferma l’invio. Troverai la ricevuta nell’area personale.",
+							"When applications open, sign in and choose your course. You can save a draft and return later. Complete the form, upload your PDFs, review the summary and confirm submission. Your receipt will appear in your account.",
+							"Cuando se abra el plazo, inicia sesión y elige el curso. Puedes guardar un borrador y retomarlo más tarde. Completa el formulario, sube los PDF, revisa el resumen y confirma el envío. El comprobante aparecerá en tu área personal.",
 						)[lang]
 					}
 				</p>
 				<div className="actions">
-					<a className="btn primary" href={university.bando}>
-						{labels.call[lang]}
-					</a>
-					<a className="btn" href={c.sheet}>
-						{labels.sheet[lang]}
-					</a>
 					<a className="text-link" href={url("/ammissioni/faq", lang)}>
 						{labels.faq[lang]}
 					</a>
@@ -121,6 +174,7 @@ export default async function Call({ params }: CourseRoute) {
 						{nav["/contatti"][lang]}
 					</a>
 				</div>
+				<ClinicalGuide course={c.slug} lang={lang} />
 			</div>
 			<NextStep
 				title={
@@ -164,7 +218,7 @@ export default async function Call({ params }: CourseRoute) {
 							"Consulta tus solicitudes y las opciones de tu cuenta.",
 						)[lang]
 					: tr(
-							"Se non hai un account, registrati con Google o con email e password. Conferma l’email per accedere. Potrai presentare la domanda quando il bando è aperto.",
+							"Se non hai un account, registrati con Google o con email e password. Conferma l’email per accedere. Potrai presentare la domanda quando le candidature sono aperte.",
 							"New here? Register with Google or with email and password. Confirm your email to sign in. You can apply when applications are open.",
 							"Si no tienes cuenta, regístrate con Google o con correo y contraseña. Confirma tu correo para acceder. Podrás presentar la solicitud cuando se abra la convocatoria.",
 						)[lang]}

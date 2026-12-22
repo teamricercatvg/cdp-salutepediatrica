@@ -14,15 +14,7 @@ export default async function PreviewPage() {
 				<a className="text-link" href={url("/area/domande", lang)}>
 					← {tr("Domande di ammissione", "Applications", "Solicitudes")[lang]}
 				</a>
-				<h1>
-					{
-						tr(
-							"Anteprima del modulo",
-							"Application preview",
-							"Vista previa del formulario",
-						)[lang]
-					}
-				</h1>
+
 				<p className="m5-bar">
 					{
 						tr(

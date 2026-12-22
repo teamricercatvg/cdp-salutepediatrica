@@ -1,6 +1,18 @@
 import { tr, type Language } from "@/lib/site";
-import { type Application, dateTime, states } from "@/lib/admissions/form";
-import { type User, records, applicationFiles } from "@/lib/admissions/server";
+import {
+	type Application,
+	type ClinicalReview,
+	dateTime,
+	states,
+} from "@/lib/admissions/form";
+import {
+	type User,
+	management,
+	records,
+	applicationFiles,
+} from "@/lib/admissions/server";
+import { ClinicalUploads } from "./editor";
+import { clinicalAttachments } from "@/lib/admissions/form";
 import { Summary } from "./summary";
 export async function Receipt({
 	a,
@@ -13,6 +25,15 @@ export async function Receipt({
 	lang: Language;
 	user: User;
 }) {
+	const files = await applicationFiles(a.id, user.token);
+	const admitted = a.state === "admitted" && !!a.submitted_at;
+	const reviews = admitted
+		? await records<ClinicalReview>(
+				"clinical_reviews?select=kind,decision,document_id,revision&application=eq." +
+					a.id,
+				user.token,
+			)
+		: [];
 	const events = await records<{
 		id: number;
 		at_time: string;
@@ -71,6 +92,23 @@ export async function Receipt({
 					</ol>
 				</>
 			)}
+			{admitted && clinicalAttachments(a.answers).length > 0 && (
+				<ClinicalUploads
+					key={a.id}
+					lang={lang}
+					course={course}
+					initialFiles={files}
+					answers={a.answers}
+					reviews={reviews}
+					staffTarget={
+						management(user) && a.person !== user.id ? a.id : undefined
+					}
+					owner={a.person === user.id ? user.id : undefined}
+					edition={a.edition}
+					revision={a.revision}
+					id={a.id}
+				/>
+			)}
 			<h2>
 				{a.submitted_at
 					? tr("Dati inviati", "Submitted information", "Datos enviados")[lang]
@@ -80,7 +118,7 @@ export async function Receipt({
 				a={a.answers}
 				lang={lang}
 				accepted={a.declarations}
-				files={await applicationFiles(a.id, user.token)}
+				files={files}
 				course={course}
 			/>
 		</div>

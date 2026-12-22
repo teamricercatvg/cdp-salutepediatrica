@@ -39,7 +39,7 @@ export default async function Module(props: ModuleRoute) {
 			<Trail
 				lang={lang}
 				items={[
-					[nav["/corsi"][lang], "/#corsi"],
+					[nav["/corsi"][lang], "/corsi"],
 					[c.short[lang], coursePath(c)],
 					[labels.program[lang], program],
 					[numberOf(i)],

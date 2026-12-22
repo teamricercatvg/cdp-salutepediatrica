@@ -28,6 +28,11 @@ export default async function Inbox({
 		"admission_calls?order=slug.desc",
 		user.token,
 	);
+	const drafts = await records<{ edition: string; total: number }>(
+		"rpc/admission_draft_counts",
+		user.token,
+		{},
+	).catch(() => null);
 	const page = Math.max(1, Math.min(100000, Number.parseInt(q.page, 10) || 1));
 	const selected = calls.find((c) => c.slug === q.course);
 	const search = String(q.search ?? "")
@@ -80,6 +85,33 @@ export default async function Inbox({
 						)[lang]
 					}
 				</h1>
+				<section className="card stack">
+					<h2>
+						{tr("Bozze salvate", "Saved drafts", "Borradores guardados")[lang]}
+					</h2>
+					{drafts ? (
+						<ul>
+							{calls.map((c) => (
+								<li key={c.edition}>
+									{name(c.slug)} ·{" "}
+									<strong>
+										{drafts.find((d) => d.edition === c.edition)?.total ?? 0}
+									</strong>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p>
+							{
+								tr(
+									"Conteggio non disponibile",
+									"Count unavailable",
+									"Recuento no disponible",
+								)[lang]
+							}
+						</p>
+					)}
+				</section>
 				{q.status && (
 					<p role="status">{q.status === "done" ? t.done : t.failed}</p>
 				)}

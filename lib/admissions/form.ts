@@ -67,7 +67,17 @@ export function nonEU(a: Answers) {
 		!citizens.some((c) => eu.has(String(c)))
 	);
 }
+const clinicalKinds = [
+	"clinicalRequest",
+	"transcript",
+	"licence",
+	"valueDeclaration",
+	"goodStanding",
+	"clearance",
+	"insurance",
+] as const;
 export type AttachmentKind =
+	| (typeof clinicalKinds)[number]
 	| "degreeCopy"
 	| "recognition"
 	| "registration"
@@ -87,7 +97,7 @@ export type AttachmentFile = {
 export type Files = Partial<Record<AttachmentKind, AttachmentFile>>;
 
 export function requiredAttachments(a: Answers): AttachmentKind[] {
-	if (!nonEU(a)) return ["cv"];
+	if (!nonEU(a)) return ["cv", "degreeCopy"];
 	const kinds: AttachmentKind[] = [
 		"degreeCopy",
 		"registration",
@@ -95,7 +105,6 @@ export function requiredAttachments(a: Answers): AttachmentKind[] {
 		"passport",
 		"employment",
 		"cv",
-		"motivationLetter",
 		"endorsement",
 		"commitment",
 	];
@@ -106,6 +115,25 @@ export function requiredAttachments(a: Answers): AttachmentKind[] {
 	)
 		kinds.splice(1, 0, "recognition");
 	return kinds;
+}
+export function clinicalAttachments(a: Answers): AttachmentKind[] {
+	const country = a.professionalDegreeCountry;
+	const common: AttachmentKind[] = ["transcript", "licence", "insurance"];
+	if (!Array.isArray(a.nationalities) || !a.nationalities.length) return common;
+	if (!nonEU(a)) return ["identity", "registration", ...common];
+	return typeof country === "string" &&
+		countries.includes(country) &&
+		!eu.has(country)
+		? [...clinicalKinds]
+		: common;
+}
+export function allowedAttachments(
+	a: Answers,
+	phase: "upload" | "supplement" = "upload",
+) {
+	return phase === "supplement"
+		? clinicalAttachments(a)
+		: requiredAttachments(a);
 }
 export function missingAttachments(a: Answers, files: Files) {
 	return requiredAttachments(a).filter((k) => files[k]?.status !== "available");
@@ -132,9 +160,16 @@ const privacy = t(
 	"I have read the University’s personal data processing notice under Articles 13 and 14 of Regulation (EU) 2016/679.",
 	"Declaro haber leído la información de la Universidad sobre el tratamiento de datos personales conforme a los artículos 13 y 14 del Reglamento (UE) 2016/679.",
 );
-export function declarations(lang: Language) {
+const clinicalNotice = t(
+	"Ho preso visione delle indicazioni sui documenti per l’attività clinica in Italia, da presentare se richiesti dopo la conferma di ammissione.",
+	"I have read the guidance on documents for clinical training in Italy, to be provided if requested after my admission is confirmed.",
+	"He leído las indicaciones sobre los documentos para las prácticas clínicas en Italia, que presentaré si se solicitan una vez confirmada mi admisión.",
+);
+export function declarations(lang: Language, course: string) {
 	return {
-		version: "2026/2027-v3",
+		version: "2026/2027-v3.1",
+		clinicalNotice: clinicalNotice[lang],
+		clinicalGuide: course + "-" + lang + "-2026-12",
 		lang,
 		truth: truth[lang],
 		privacy: privacy[lang],
@@ -142,6 +177,7 @@ export function declarations(lang: Language) {
 		url: noticeLink,
 	};
 }
+export const motivationLimit = 500;
 export type Rows = Record<string, string>[];
 export type Answers = Record<string, string | string[] | boolean | Rows>;
 export type Field = {
@@ -163,6 +199,26 @@ export type Field = {
 	optional?: boolean;
 	visible?: (a: Answers) => boolean;
 };
+const languageCodes =
+	"aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu".split(
+		" ",
+	);
+const languageNames = ["it", "en", "es"].map(
+	(locale) => new Intl.DisplayNames(locale, { type: "language" }),
+);
+const documentLanguages: Record<string, Translation> = Object.fromEntries(
+	languageCodes.map((code) => {
+		const [it, en, es] = languageNames.map((names) => names.of(code) ?? code);
+		return [code, t(it, en, es)];
+	}),
+);
+documentLanguages.other = t("Altra lingua", "Other language", "Otro idioma");
+const durations = Object.fromEntries(
+	Array.from({ length: 24 }, (_, i) => {
+		const n = String(i + 1);
+		return [n, t(n, n, n)];
+	}),
+);
 const foreign = (a: Answers) => a.awarded === "abroad";
 const institution = t("Ente", "Organisation", "Entidad"),
 	date = t("Data", "Date", "Fecha"),
@@ -317,7 +373,7 @@ export const fields: Field[] = [
 	{
 		section: 1,
 		key: "duration",
-		kind: "number",
+		options: durations,
 		label: t(
 			"Durata legale del corso",
 			"Official programme length",
@@ -349,6 +405,7 @@ export const fields: Field[] = [
 	{
 		section: 1,
 		key: "degreeLanguage",
+		options: documentLanguages,
 		visible: foreign,
 		label: t(
 			"Lingua del titolo",
@@ -359,6 +416,7 @@ export const fields: Field[] = [
 	{
 		section: 1,
 		key: "transcriptLanguage",
+		options: documentLanguages,
 		visible: foreign,
 		label: t(
 			"Lingua del certificato degli esami",
@@ -387,6 +445,21 @@ export const fields: Field[] = [
 			"¿Habla inglés? En caso afirmativo, ¿a qué nivel?",
 		),
 		options: levels,
+	},
+	{
+		section: 3,
+		key: "motivation",
+		kind: "textarea",
+		label: t(
+			"Lettera motivazionale",
+			"Motivation letter",
+			"Carta de motivación",
+		),
+		hint: t(
+			"Perché desidera frequentare il corso e come utilizzerà quanto appreso nel suo lavoro?",
+			"Why do you want to attend and how will you apply what you learn at work?",
+			"¿Por qué desea cursar el programa y cómo aplicará lo aprendido en su trabajo?",
+		),
 	},
 	{
 		section: 3,
@@ -495,17 +568,6 @@ export const fields: Field[] = [
 		),
 	},
 	{
-		section: 3,
-		key: "motivation",
-		kind: "textarea",
-		optional: true,
-		label: t(
-			"Perché desidera frequentare il corso e come utilizzerà quanto appreso nel suo lavoro?",
-			"Why do you want to attend and how will you apply what you learn at work?",
-			"¿Por qué desea cursar el programa y cómo aplicará lo aprendido en su trabajo?",
-		),
-	},
-	{
 		section: 4,
 		key: "notes",
 		kind: "textarea",
@@ -521,12 +583,18 @@ export const fields: Field[] = [
 			"Solo aclaraciones administrativas. Evite datos médicos o información sobre pacientes.",
 		),
 	},
+	{
+		section: 4,
+		key: "clinicalNotice",
+		kind: "checkbox",
+		label: clinicalNotice,
+	},
 	{ section: 4, key: "truth", kind: "checkbox", label: truth },
 	{ section: 4, key: "privacy", kind: "checkbox", label: privacy },
 ];
 export const visibleFields = (a: Answers) =>
 	fields.filter((f) => !f.visible || f.visible(a));
-export function cleanAnswers(raw: Answers) {
+export function cleanAnswers(raw: Answers, previous?: Answers) {
 	const a: Answers = {};
 	const text = (s: unknown, max = 500) => {
 		if (typeof s !== "string" || s.length > max || s.includes("\0"))
@@ -563,9 +631,22 @@ export function cleanAnswers(raw: Answers) {
 				throw Error("Invalid nationality");
 			if (v.length) a[f.key] = [...new Set(v as string[])];
 		} else {
-			const value = text(v, f.kind === "textarea" ? 5000 : 500);
+			const value = text(
+				v,
+				f.key === "motivation" && v !== previous?.motivation
+					? motivationLimit
+					: f.kind === "textarea"
+						? 5000
+						: 500,
+			);
 			if (
-				(f.options && !Object.hasOwn(f.options, value)) ||
+				(f.options &&
+					!Object.hasOwn(f.options, value) &&
+					!(
+						["degreeLanguage", "transcriptLanguage", "duration"].includes(
+							f.key,
+						) && previous?.[f.key] === value
+					)) ||
 				(f.kind === "country" && !countries.includes(value))
 			)
 				throw Error("Invalid choice");
@@ -589,6 +670,8 @@ export function issues(a: Answers) {
 		)
 			return !f.optional;
 		const s = String(value).trim();
+		if (f.key === "motivation") return String(value).length > motivationLimit;
+		if (f.options && !Object.hasOwn(f.options, s)) return true;
 		if (f.kind === "tel")
 			return (
 				!/^\+[\d ().-]+$/.test(s) ||
@@ -629,6 +712,7 @@ export type WindowInfo = {
 };
 export type DocumentState = "pending" | "available" | "rejected";
 export type Application = {
+	person: string;
 	id: string;
 	edition: string;
 	answers: Answers;
@@ -661,3 +745,24 @@ export const states: Record<string, Translation> = {
 	waiting: t("Lista d’attesa", "Waiting list", "Lista de espera"),
 	declined: t("Non ammesso", "Not admitted", "No admitido"),
 };
+
+export const clinicalStates = {
+	requested: t("Da presentare", "To submit", "Por presentar"),
+	review: t("In verifica", "Under review", "En revisión"),
+	revise: t("Da integrare", "Update required", "Por completar"),
+	validated: t("Validato", "Validated", "Validado"),
+	exempt: t("Non applicabile", "Not applicable", "No aplicable"),
+};
+export type ClinicalReview = {
+	kind: AttachmentKind;
+	decision: keyof typeof clinicalStates;
+	document_id: string | null;
+	revision: number;
+};
+export function clinicalStatus(review?: ClinicalReview, file?: AttachmentFile) {
+	if (review?.decision === "exempt") return "exempt";
+	if (file?.status === "rejected") return "revise";
+	if (file && (file.id !== review?.document_id || file.status === "pending"))
+		return "review";
+	return review?.decision;
+}

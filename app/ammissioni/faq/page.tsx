@@ -1,13 +1,5 @@
 import { Intro, Site, Trail } from "@/app/_components/site";
-import {
-	language,
-	labels,
-	tr,
-	pageMeta,
-	nav,
-	url,
-	university,
-} from "@/lib/site";
+import { language, labels, training, tr, pageMeta, nav, url } from "@/lib/site";
 const path = "/ammissioni/faq";
 const questions = [
 	[
@@ -29,9 +21,9 @@ const questions = [
 			"¿Qué curso elijo?",
 		),
 		tr(
-			"Scegli il percorso per medici o quello per infermieri in base alla tua formazione. Verifica i titoli di accesso nella scheda di Ateneo.",
-			"Choose the course for doctors or nurses based on your training. Check accepted qualifications on the university course page.",
-			"Elige el curso de medicina o de enfermería según tu formación. Consulta los títulos admitidos en la ficha de la Universidad.",
+			"Scegli il corso per medici se hai una laurea in Medicina e Chirurgia, quello per infermieri se hai una laurea in Infermieristica. Se hai dubbi sul tuo titolo estero, contatta la segreteria.",
+			"Choose the doctors’ course if you have a medical degree or the nurses’ course if you have a nursing degree. Contact the course office if you have questions about a foreign degree.",
+			"Elige el curso para médicos si tienes un título de Medicina o el de enfermería si tienes un título de Enfermería. Si tienes dudas sobre tu título extranjero, contacta con la secretaría.",
 		),
 	],
 	[
@@ -41,9 +33,9 @@ const questions = [
 			"¿Cómo se imparten las clases?",
 		),
 		tr(
-			"Entrambi i corsi durano un anno e valgono 20 CFU. Le lezioni sono in inglese, in presenza e online. Per le sedi e il calendario rivolgiti al CIFAPPS.",
-			"Both courses last one year and carry 20 university credits (CFU). Teaching is in English, in person and online. Contact CIFAPPS for locations and schedules.",
-			"Ambos cursos duran un año y otorgan 20 créditos universitarios (CFU). Las clases son en inglés, presenciales y en línea. Consulta con el CIFAPPS las sedes y el calendario.",
+			`Entrambi i corsi durano un anno e valgono 20 CFU. ${training.it} Sedi dei tirocini e calendario in aggiornamento.`,
+			`Both courses last one year and carry 20 university credits (CFU). ${training.en} Placement locations and schedules are being updated.`,
+			`Ambos cursos duran un año y otorgan 20 créditos universitarios (CFU). ${training.es} Las sedes de las prácticas y el calendario se están actualizando.`,
 		),
 	],
 	[
@@ -53,9 +45,9 @@ const questions = [
 			"¿Dónde consulto los importes y plazos?",
 		),
 		tr(
-			"Consulta il bando e la tabella aggiornata dei corsi nell’Allegato 2. Se non trovi il corso, chiedi alla segreteria prima di procedere.",
-			"Check the call and the updated course list in Annex 2. If the course is missing, contact the admissions office first.",
-			"Consulta la convocatoria y la lista actualizada de cursos del anexo 2. Si el curso no aparece, consulta con la secretaría antes de continuar.",
+			"In Ammissioni scegli il corso e apri «Come candidarsi». Le date sono indicate nell’ora di Roma appena confermate. La quota è ancora da confermare.",
+			"Go to Admissions and select “How to apply” for your course. Confirmed dates are shown in Rome time. Fees are awaiting confirmation.",
+			"En Admisiones selecciona «Cómo postularse» para tu curso. Las fechas confirmadas se muestran en horario de Roma. El importe está pendiente de confirmación.",
 		),
 	],
 	[
@@ -65,9 +57,9 @@ const questions = [
 			"¿Iniciar sesión equivale a presentar la solicitud?",
 		),
 		tr(
-			"No. Accedi apre l’area riservata. Per presentare la domanda devi seguire la procedura indicata nel bando.",
-			"No. Signing in opens your account. To apply, follow the procedure in the university call.",
-			"No. Al iniciar sesión accedes a tu área privada. Para presentar una solicitud sigue las instrucciones de la convocatoria.",
+			"No. Quando le candidature sono aperte, entra nell’area riservata, scegli il corso, completa il modulo e allega i PDF. Controlla il riepilogo e conferma l’invio. Troverai la ricevuta nella tua area personale.",
+			"No. When applications are open, sign in, select your course, complete the form and upload the PDFs. Review your application and confirm submission. Your receipt will appear in your account.",
+			"No. Cuando se abra el plazo, inicia sesión, elige el curso, completa el formulario y adjunta los PDF. Revisa el resumen y confirma el envío. El comprobante aparecerá en tu área personal.",
 		),
 	],
 ];
@@ -93,8 +85,8 @@ export default async function Faq() {
 					))}
 				</div>
 				<div className="actions">
-					<a className="btn" href={university.bando}>
-						{labels.call[lang]}
+					<a className="btn" href={url("/ammissioni", lang)}>
+						{nav["/ammissioni"][lang]}
 					</a>
 					<a className="text-link" href={url("/contatti", lang)}>
 						{nav["/contatti"][lang]}

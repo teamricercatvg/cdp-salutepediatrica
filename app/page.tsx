@@ -1,21 +1,11 @@
+import { cookies } from "next/headers";
+import Image from "next/image";
+import { Site, SiteTitle } from "./_components/site";
+import { languages } from "@/lib/access-copy";
 import { windows, openMessage, closed } from "@/lib/admissions/server";
-import { Site } from "./_components/site";
-import {
-	language,
-	labels,
-	tr,
-	pageMeta,
-	siteName,
-	summary,
-	url,
-} from "@/lib/site";
-import {
-	courses,
-	coursePath,
-	admissionPath,
-	programPath,
-	numberOf,
-} from "@/lib/courses";
+import { labels, language, nav, pageMeta, siteName, tr, url } from "@/lib/site";
+import portrait from "@/public/madre-bambino.png";
+import styles from "./page.module.css";
 
 export function generateMetadata() {
 	return pageMeta("/", siteName);
@@ -24,102 +14,111 @@ export function generateMetadata() {
 export default async function Home() {
 	const lang = await language();
 	const calls = await windows();
+	const open = calls.some((call) => call.active);
+	const hasSession = (await cookies()).has("cdp_session");
+	const paths = [
+		{
+			icon: "M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21",
+			title: tr("Conosci i corsi", "Explore the courses", "Conoce los cursos"),
+			description: tr(
+				"Esplora i programmi e le modalità di ammissione.",
+				"Compare the curricula and entry requirements.",
+				"Consulta los programas y los requisitos de admisión.",
+			),
+			action: tr("Vedi i corsi", "View courses", "Ver cursos")[lang],
+			href: "/corsi",
+		},
+		{
+			icon: "M14 2H5V22H19V7L14 2ZM14 2V7H19M8 11H15M8 16L10 18L15 13",
+			title: open
+				? tr("Candidature aperte", "Applications open", "Solicitudes abiertas")
+				: tr("Candidature", "Applications", "Solicitudes"),
+			description: open ? openMessage : calls.length ? closed : labels.status,
+			action: nav["/ammissioni"][lang],
+			href: "/ammissioni",
+		},
+		{
+			icon: "M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7ZM4 21V19A6 6 0 0 1 10 13H14A6 6 0 0 1 20 19V21",
+			title: tr("Area riservata", "Personal area", "Área privada"),
+			description: tr(
+				"Accedi come studente o come membro dello staff.",
+				"Sign in as a student or staff member.",
+				"Accede como estudiante o miembro del equipo.",
+			),
+			action: hasSession
+				? tr("Entra", "Go to my account", "Entrar")[lang]
+				: languages[lang].login,
+			href: hasSession ? "/area" : "/login",
+		},
+	];
+
 	return (
 		<Site path="/" lang={lang}>
-			<div className="hero wrap stack">
-				<p className="eyebrow">
-					{
-						tr(
-							"Corsi di perfezionamento",
-							"Advanced training courses",
-							"Cursos de perfeccionamiento",
-						)[lang]
-					}
-					<span aria-hidden="true"> / </span>
-					{
-						tr(
-							"Università di Roma Tor Vergata",
-							"University of Rome Tor Vergata",
-							"Universidad de Roma Tor Vergata",
-						)[lang]
-					}
-				</p>
-				<h1>{siteName[lang]}</h1>
-				<p className="lead">{summary[lang]}</p>
-			</div>
-			<div className="notice">
-				<div className="wrap">
-					{
-						(calls.some((c) => c.active)
-							? openMessage
-							: calls.length
-								? closed
-								: labels.status)[lang]
-					}
+			<div className="wrap">
+				<div className={styles.cover}>
+					<span
+						className={`brand-symbol ${styles.symbol}`}
+						aria-hidden="true"
+					/>
+					<p className={`eyebrow ${styles.label}`}>
+						{
+							tr(
+								"Corsi di perfezionamento",
+								"Advanced training courses",
+								"Cursos de perfeccionamiento",
+							)[lang]
+						}
+						<span aria-hidden="true">/</span> 2026–2027
+					</p>
+					<SiteTitle lang={lang} />
+					<p className={styles.caption}>
+						{
+							tr(
+								"Formazione di eccellenza in salute materno-infantile nei Paesi a basso e medio reddito.",
+								"High-quality training in maternal and child health in low- and middle-income countries.",
+								"Formación de excelencia en salud maternoinfantil en países de ingresos bajos y medios.",
+							)[lang]
+						}
+					</p>
+					<div className={`feature-photo ${styles.portrait}`}>
+						<Image
+							src={portrait}
+							alt=""
+							preload
+							sizes="(max-width: 800px) 94vw, (max-width: 1360px) 32vw, 410px"
+						/>
+					</div>
 				</div>
-			</div>
-			<div className="offer" id="corsi">
-				<div className="wrap cards">
-					{courses.map((course) => {
-						const count = course.modules.length;
-						return (
-							<section
-								className={`card stack ${course.slug}`}
-								key={course.slug}
-								aria-labelledby={course.slug}
+				<ol className={styles.paths}>
+					{paths.map((path, i) => (
+						<li key={path.href}>
+							<h2>
+								<svg
+									aria-hidden="true"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="1.7"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								>
+									<path d={path.icon} />
+								</svg>
+								{path.title[lang]}
+							</h2>
+							<p>{path.description[lang]}</p>
+							<a
+								className={i === 0 ? "btn primary" : "text-link"}
+								href={url(path.href, lang)}
 							>
-								<div className="card-title">
-									<h2 id={course.slug}>{course.name[lang]}</h2>
-									<span aria-hidden="true">{course.number}</span>
-								</div>
-								<p>{course.description[lang]}</p>
-								<div className="sample">
-									<p className="eyebrow">
-										{
-											tr(
-												`Tra ${count === 11 ? "gli" : "i"} ${count} moduli`,
-												`Highlights from ${count} modules`,
-												`Entre los ${count} módulos`,
-											)[lang]
-										}
-									</p>
-									{course.topics.map((topic) => (
-										<a
-											key={topic.title.it}
-											href={url(
-												`${programPath(course)}/${numberOf(course.modules.indexOf(topic))}`,
-												lang,
-											)}
-										>
-											{topic.title[lang]}
-										</a>
-									))}
-								</div>
-								<div className="card-end">
-									<span>
-										{labels.duration[lang]}{" "}
-										<span className="separator" aria-hidden="true">
-											{" "}
-											·{" "}
-										</span>{" "}
-										20 CFU
-									</span>
-									<div className="actions">
-										<a className="btn" href={url(coursePath(course), lang)}>
-											{labels.program[lang]}
-										</a>
-										<a
-											className="btn primary"
-											href={url(admissionPath(course), lang)}
-										>
-											{labels.apply[lang]}
-										</a>
-									</div>
-								</div>
-							</section>
-						);
-					})}
-				</div>
+								{path.action}{" "}
+								<span className="arrow" aria-hidden="true">
+									→
+								</span>
+							</a>
+						</li>
+					))}
+				</ol>
 			</div>
 		</Site>
 	);

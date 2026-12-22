@@ -1,6 +1,9 @@
 import { cookies } from "next/headers";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import portrait from "@/public/madre-bambino.png";
+import nursing from "@/public/visita-pediatrica.png";
+import medicine from "@/public/visita-medici.png";
 import logo from "@/public/tor-vergata.png";
 import { languages } from "@/lib/access-copy";
 import { courses, coursePath } from "@/lib/courses";
@@ -8,7 +11,13 @@ import { labels, nav, tr, university, url, type Language } from "@/lib/site";
 import { Menu } from "./menu";
 
 const locales = ["it", "en", "es"] as const;
-const pages = ["/ammissioni", "/chi-siamo", "/contatti"] as const;
+const pages = [
+	"/ammissioni",
+	"/news",
+	"/chi-siamo",
+	"/ammissioni/faq",
+	"/contatti",
+] as const;
 type SiteProps = {
 	lang: Language;
 	path: string;
@@ -25,15 +34,19 @@ export async function Site({
 	accountAction,
 }: SiteProps) {
 	const t = languages[lang];
+	const start = path === "/";
 	const login = path === "/login";
+	const account = login || path.startsWith("/area") || path === "/anteprima-m5";
 	const hasSession = (await cookies()).has("cdp_session");
-	const current = pages.find((page) => path.startsWith(page));
+	const current =
+		pages.find((page) => path === page) ??
+		pages.find((page) => path.startsWith(page + "/"));
 	const course = path.startsWith("/corsi");
 	const currentName = course
 		? nav["/corsi"][lang]
 		: current
 			? nav[current][lang]
-			: login || accountAction
+			: account
 				? t.area
 				: path === "/informazioni"
 					? labels.info[lang]
@@ -58,9 +71,9 @@ export async function Site({
 			<a className="skip" href="#content">
 				{tr("Vai al contenuto", "Skip to content", "Ir al contenido")[lang]}
 			</a>
-			<header className="header">
+			<header className={start ? "header start-header" : "header"}>
 				<div className="wrap masthead">
-					<a className="logo" href={home}>
+					<a className="logo" href={start ? university.site : home}>
 						<Image
 							src={logo}
 							unoptimized
@@ -68,41 +81,6 @@ export async function Site({
 							alt="Tor Vergata · Università degli Studi di Roma"
 						/>
 					</a>
-					<nav
-						className="navigation"
-						aria-label={tr("Principale", "Main", "Principal")[lang]}
-					>
-						{homeLink}
-						<Menu
-							active={course}
-							close={tr("Chiudi", "Close", "Cerrar")[lang]}
-							trigger={
-								<>
-									<span className="wide">{nav["/corsi"][lang]}</span>
-									<span className="narrow">
-										{tr("Menu", "Menu", "Menú")[lang]}
-									</span>
-								</>
-							}
-						>
-							<div className="narrow">{homeLink}</div>
-							<strong>
-								{
-									tr("Scegli il corso", "Choose a course", "Elige un curso")[
-										lang
-									]
-								}
-							</strong>
-							{courses.map((c) => (
-								<a className="btn" key={c.slug} href={url(coursePath(c), lang)}>
-									{c.name[lang]}
-								</a>
-							))}
-							<div className="narrow">{links}</div>
-						</Menu>
-						{links}
-						<span className="narrow current">{currentName}</span>
-					</nav>
 					<nav className="languages" aria-label={t.language}>
 						{locales.map((code) => (
 							<a
@@ -117,8 +95,53 @@ export async function Site({
 							</a>
 						))}
 					</nav>
+					<a className="brand" href={start ? url("/corsi", lang) : home}>
+						<span className="brand-symbol" aria-hidden="true" />
+						<span>
+							<strong>CDP</strong>Salute pediatrica globale
+						</span>
+					</a>
+					<nav
+						className="navigation"
+						aria-label={tr("Principale", "Main", "Principal")[lang]}
+					>
+						{!start && homeLink}
+						<Menu
+							active={course}
+							close={tr("Chiudi", "Close", "Cerrar")[lang]}
+							trigger={
+								<>
+									<span className="wide">{nav["/corsi"][lang]}</span>
+									<span className="narrow">
+										{tr("Menu", "Menu", "Menú")[lang]}
+									</span>
+								</>
+							}
+						>
+							{!start && <div className="narrow">{homeLink}</div>}
+							<strong>
+								{
+									tr("Scegli il corso", "Choose a course", "Elige un curso")[
+										lang
+									]
+								}
+							</strong>
+							{courses.map((c) => (
+								<a className="btn" key={c.slug} href={url(coursePath(c), lang)}>
+									{c.name[lang]}
+								</a>
+							))}
+							<div className={start ? "start-links" : "narrow"}>{links}</div>
+						</Menu>
+						{!start && (
+							<>
+								{links}
+								<span className="narrow current">{currentName}</span>
+							</>
+						)}
+					</nav>
 					{accountAction ??
-						(!login && (
+						(!login && !start && (
 							<a
 								className="btn access"
 								href={url(hasSession ? "/area" : "/login", lang)}
@@ -128,7 +151,11 @@ export async function Site({
 						))}
 				</div>
 			</header>
-			<main id="content" tabIndex={-1}>
+			<main
+				id="content"
+				className={start ? undefined : "watermark"}
+				tabIndex={-1}
+			>
 				{children}
 			</main>
 			<footer>
@@ -152,6 +179,54 @@ export async function Site({
 	);
 }
 
+export function SiteTitle({ lang }: { lang: Language }) {
+	return (
+		<h1>
+			{lang === "it" ? (
+				<>
+					Salute pediatrica <span>globale</span>
+				</>
+			) : lang === "es" ? (
+				<>
+					Salud pediátrica <span>global</span>
+				</>
+			) : (
+				<>
+					<span>Global</span> pediatric health
+				</>
+			)}
+		</h1>
+	);
+}
+
+export function Feature({
+	children,
+	course,
+}: {
+	children: ReactNode;
+	course?: string;
+}) {
+	return (
+		<div className={course ? "feature wrap course" : "feature wrap hero"}>
+			<div className="stack">{children}</div>
+			<div className="feature-photo">
+				<Image
+					src={
+						course === "medici"
+							? medicine
+							: course === "infermieri"
+								? nursing
+								: portrait
+					}
+					alt=""
+					preload
+					sizes="(max-width: 800px) 94vw, (max-width: 1280px) 44vw, 560px"
+				/>
+			</div>
+		</div>
+	);
+}
+
 export function Intro({
 	title,
 	children,
@@ -166,7 +241,14 @@ export function Intro({
 	return (
 		<div className={`intro ${tone}`}>
 			<div className="wrap stack">
-				{tag && <p className="eyebrow">{tag}</p>}
+				<p className="eyebrow">
+					{tag ?? (
+						<>
+							Tor Vergata <span aria-hidden="true">/</span> Salute pediatrica
+							globale
+						</>
+					)}
+				</p>
 				<h1>{title}</h1>
 				{children}
 			</div>

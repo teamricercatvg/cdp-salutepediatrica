@@ -74,6 +74,15 @@ export type Database = {
           },
         ]
       }
+      clinical_reviews: {
+        Row: { application: string; kind: string; decision: string; document_id: string | null; revision: number }
+        Insert: { application: string; kind: string; decision: string; document_id?: string | null; revision?: number }
+        Update: { application?: string; kind?: string; decision?: string; document_id?: string | null; revision?: number }
+        Relationships: [
+          { foreignKeyName: "clinical_reviews_application_fkey"; columns: ["application"]; referencedRelation: "applications"; referencedColumns: ["id"] },
+          { foreignKeyName: "clinical_reviews_document_id_fkey"; columns: ["document_id"]; referencedRelation: "documents"; referencedColumns: ["id"] }
+        ]
+      }
       applications: {
         Row: {
           answers: Json
@@ -534,6 +543,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admission_draft_counts: {
+        Args: never
+        Returns: { edition: string; total: number }[]
+      }
       admission_windows: {
         Args: never
         Returns: {
@@ -611,6 +624,10 @@ export type Database = {
           person: string
           roles: Database["public"]["Enums"]["cdp_role"][]
         }[]
+      }
+      review_clinical_document: {
+        Args: { target: string; slot: string; outcome: string; expected_file: string | null; expected_revision: number }
+        Returns: undefined
       }
       write_admission: {
         Args: {

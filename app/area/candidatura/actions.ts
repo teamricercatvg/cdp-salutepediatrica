@@ -1,14 +1,19 @@
 "use server";
 import { backend, session } from "@/lib/access";
 import { locale } from "@/lib/access-copy";
-import { applicationFiles } from "@/lib/admissions/server";
+import {
+	applicationFiles,
+	ownApplications,
+	windows,
+} from "@/lib/admissions/server";
 import {
 	cleanAnswers,
 	issues,
 	declarations,
 	type Answers,
 	type AttachmentKind,
-	requiredAttachments,
+	allowedAttachments,
+	clinicalAttachments,
 } from "@/lib/admissions/form";
 
 type Write = {
@@ -18,7 +23,7 @@ type Write = {
 	version: string;
 	answers: Answers;
 	lang: string;
-	op: "save" | "submit" | "upload";
+	op: "save" | "submit" | "upload" | "supplement";
 	filename?: string;
 	kind?: AttachmentKind;
 };
@@ -36,24 +41,51 @@ export async function write(input: Write): Promise<Result> {
 	if (!user?.verified || user.id !== input.owner) return { error: "expired" };
 	const { edition, revision, version, op } = input,
 		lang = locale(input.lang);
+	const uploading = op === "upload" || op === "supplement";
 	let payload: Answers;
-	try {
-		payload = cleanAnswers(input.answers);
-	} catch {
-		return { error: "invalid" };
+	if (op === "supplement") {
+		const a = (await ownApplications(user)).find((x) => x.edition === edition);
+		if (
+			a?.state !== "admitted" ||
+			!input.kind ||
+			!clinicalAttachments(a.answers).includes(input.kind)
+		)
+			return { error: "locked" };
+		payload = a.answers;
+	} else {
+		try {
+			payload = cleanAnswers(input.answers);
+		} catch {
+			// Keep previously saved free text editable until the candidate selects a new option.
+			if (!revision) return { error: "invalid" };
+			const previous = (await ownApplications(user)).find(
+				(a) => a.edition === edition && a.state === "draft",
+			);
+			try {
+				payload = cleanAnswers(input.answers, previous?.answers);
+			} catch {
+				return { error: "invalid" };
+			}
+		}
 	}
 	if (op === "submit" && issues(payload).length) return { error: "incomplete" };
-	const filename =
-		op === "upload" ? input.filename?.replace(/[/\\\p{Cc}]/gu, "_") : null;
+	const filename = uploading
+		? input.filename?.replace(/[/\\\p{Cc}]/gu, "_")
+		: null;
 	if (
-		op === "upload" &&
+		uploading &&
 		(!input.kind ||
-			!requiredAttachments(payload).includes(input.kind) ||
+			!allowedAttachments(payload, op).includes(input.kind) ||
 			!filename ||
 			filename.length > 250 ||
 			!filename.toLowerCase().endsWith(".pdf"))
 	)
 		return { error: "file" };
+	const call =
+		op === "submit"
+			? (await windows()).find((c) => c.edition === edition)
+			: undefined;
+	if (op === "submit" && !call) return { error: "closed" };
 	const r = await backend(
 		"/rest/v1/rpc/write_admission",
 		{
@@ -64,16 +96,23 @@ export async function write(input: Write): Promise<Result> {
 			payload,
 			locale: lang,
 			version_seen: version,
-			accepted: op === "submit" ? declarations(lang) : null,
+			accepted: call ? declarations(lang, call.slug) : null,
 			filename: filename ?? null,
-			upload_kind: op === "upload" ? input.kind : null,
+			upload_kind: uploading ? input.kind : null,
 		},
 		undefined,
 		true,
 	);
-	if (!r.ok) return { error: "failed" };
+	if (!r.ok) {
+		if (
+			r.status === 409 &&
+			(await r.text()).includes("applications_one_draft_per_person")
+		)
+			return { error: "draftExists" };
+		return { error: "failed" };
+	}
 	const data: Result = await r.json();
-	if (op === "upload" && data.file_id) {
+	if (uploading && data.file_id) {
 		// The signed PUT only authorizes this fresh UUID, without overwrite or a session token.
 		const ticket = await backend(
 			"/storage/v1/object/upload/sign/cdp-quarantine/" + data.file_id,

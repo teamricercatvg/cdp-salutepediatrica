@@ -2,12 +2,99 @@ import type { Translation } from "../site";
 import { attachment, t, type AttachmentKind } from "./form";
 
 type Instructions = { label: Translation; hint: Translation };
+const recent = t(
+	"Certificato dell’autorità competente. Conserva l’originale e verifica con la segreteria che al momento della pratica non abbia più di tre mesi.",
+	"Keep the original certificate from the competent authority. Check with the office that it will be no more than three months old when filed.",
+	"Conserva el original expedido por la autoridad competente. Comprueba con la secretaría que no supere los tres meses al presentar el trámite.",
+);
 export function attachmentGuide(
 	course: string,
 ): Record<AttachmentKind, Instructions> {
 	const medicine = course === "medici";
-	const board = medicine ? "JVPM" : "JVPE";
+
 	return {
+		clinicalRequest: {
+			label: medicine
+				? t(
+						"Domanda di autorizzazione clinica · Modello S",
+						"Clinical authorisation request · Form S",
+						"Solicitud de autorización clínica · Modelo S",
+					)
+				: t(
+						"Domanda per attività clinica infermieristica · Modello S",
+						"Clinical nursing training request · Form S",
+						"Solicitud para prácticas de enfermería · Modelo S",
+					),
+			hint: t(
+				"Usa il modulo indicato dalla segreteria, compilato e firmato.",
+				"Complete and sign the form specified by the course office.",
+				"Completa y firma el formulario indicado por la secretaría.",
+			),
+		},
+		transcript: {
+			label: t(
+				"Certificato universitario con esami e durata",
+				"University transcript and programme length",
+				"Certificado universitario de asignaturas y duración",
+			),
+			hint: t(
+				"Il certificato dell’università deve riportare la durata ufficiale del corso e gli esami superati.",
+				"Include the official programme length and all examinations passed.",
+				"Debe indicar la duración oficial de la carrera y los exámenes aprobados.",
+			),
+		},
+		licence: {
+			label: t(
+				"Abilitazione professionale, se separata",
+				"Professional licence, if separate",
+				"Habilitación profesional, si es independiente",
+			),
+			hint: t(
+				"Copia autenticata, solo se l’abilitazione è distinta dal titolo e dall’iscrizione già allegati.",
+				"Certified copy only if separate from your degree and registration.",
+				"Copia autenticada solo si es distinta del título y de la inscripción ya adjuntos.",
+			),
+		},
+		valueDeclaration: {
+			label: t(
+				"Dichiarazione di valore",
+				"Declaration of value",
+				"Declaración de valor",
+			),
+			hint: t(
+				"Rilasciata dalla rappresentanza italiana competente per il Paese del titolo. Conserva l’originale.",
+				"Issued by the Italian diplomatic mission responsible for the country of qualification. Keep the original.",
+				"Emitida por la representación italiana competente en el país del título. Conserva el original.",
+			),
+		},
+		goodStanding: {
+			label: t(
+				"Buona condotta professionale (Good Standing)",
+				"Certificate of good standing",
+				"Certificado de buena conducta profesional",
+			),
+			hint: recent,
+		},
+		clearance: {
+			label: t(
+				"Assenza di impedimenti penali all’esercizio",
+				"Criminal clearance for professional practice",
+				"Ausencia de impedimentos penales para ejercer",
+			),
+			hint: recent,
+		},
+		insurance: {
+			label: t(
+				"Copertura di responsabilità professionale",
+				"Professional liability cover",
+				"Cobertura de responsabilidad profesional",
+			),
+			hint: t(
+				"Attestazione dell’assicurazione o di una copertura equivalente.",
+				"Proof of insurance or equivalent cover.",
+				"Justificante del seguro o de una cobertura equivalente.",
+			),
+		},
 		degreeCopy: {
 			label: medicine
 				? t(
@@ -40,9 +127,9 @@ export function attachmentGuide(
 		},
 		registration: {
 			label: t(
-				"Iscrizione professionale · " + board + " o equivalente",
-				"Professional registration · " + board + " or equivalent",
-				"Carnet de la " + board + " o equivalente",
+				"Iscrizione all’ordine o registro professionale",
+				"Professional registration",
+				"Inscripción en el colegio o registro profesional",
 			),
 			hint: t(
 				"Tesserino in corso di validità, fronte e retro, oppure certificato di iscrizione rilasciato dall’autorità competente.",
@@ -52,9 +139,9 @@ export function attachmentGuide(
 		},
 		identity: {
 			label: t(
-				"Documento d’identità · DUI o equivalente",
-				"National identity document · DUI or equivalent",
-				"DUI o documento de identidad equivalente",
+				"Documento d’identità",
+				"National identity document",
+				"Documento de identidad vigente",
 			),
 			hint: t(
 				"Copia leggibile del documento valido, fronte e retro.",
@@ -97,9 +184,9 @@ export function attachmentGuide(
 				"Carta de motivación",
 			),
 			hint: t(
-				"Massimo una pagina. Spiega perché vuoi frequentare il corso e come applicherai quanto appreso nella tua struttura.",
-				"One page at most. Explain your interest in the course and how you will apply your learning at work.",
-				"Máximo una página. Explica tu interés en el curso y cómo aplicarás lo aprendido en tu establecimiento.",
+				"PDF di una domanda precedente.",
+				"PDF from a previous application.",
+				"PDF de una solicitud anterior.",
 			),
 		},
 		endorsement: {

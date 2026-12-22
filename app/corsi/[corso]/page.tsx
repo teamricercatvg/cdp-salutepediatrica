@@ -1,4 +1,5 @@
-import { Intro, Site, Trail } from "@/app/_components/site";
+import { ClinicalGuide } from "@/app/_components/clinical-guide";
+import { Feature, Site, Trail } from "@/app/_components/site";
 import {
 	type CourseRoute,
 	findCourse,
@@ -6,7 +7,9 @@ import {
 	programPath,
 	admissionPath,
 } from "@/lib/courses";
-import { language, labels, tr, pageMeta, nav, url } from "@/lib/site";
+import { language, labels, tr, pageMeta, nav, url, training } from "@/lib/site";
+import { UniversityDocuments } from "../university-documents";
+import { CourseFacts } from "../course-facts";
 
 export async function generateMetadata({ params }: CourseRoute) {
 	const c = findCourse((await params).corso);
@@ -19,11 +22,6 @@ export default async function CoursePage({ params }: CourseRoute) {
 		n = c.modules.length;
 	const pending = tr("Da confermare", "To be confirmed", "Por confirmar");
 	const facts = [
-		[
-			tr("Frequenza", "Format", "Modalidad"),
-			tr("In aula e online", "In person and online", "Presencial y en línea"),
-		],
-		[tr("Lingua", "Language", "Idioma"), tr("Inglese", "English", "Inglés")],
 		[tr("Quota", "Fee", "Importe"), pending],
 		[tr("Scadenza", "Deadline", "Plazo"), pending],
 	];
@@ -31,23 +29,39 @@ export default async function CoursePage({ params }: CourseRoute) {
 		<Site path={coursePath(c)} lang={lang}>
 			<Trail
 				lang={lang}
-				items={[[nav["/corsi"][lang], "/#corsi"], [c.short[lang]]]}
+				items={[[nav["/corsi"][lang], "/corsi"], [c.short[lang]]]}
 			/>
-			<Intro
-				title={c.title[lang]}
-				tag={`${labels.course[lang]} / ${c.short[lang]}`}
-				tone={`course ${c.slug}`}
-			>
+			<Feature course={c.slug}>
+				<p className="eyebrow">
+					{labels.course[lang]} / {c.short[lang]}
+				</p>
+				<h1>{c.title[lang]}</h1>
+				<CourseFacts lang={lang} />
 				<div className="actions">
-					<strong>
-						{labels.duration[lang]} · 20 CFU · {n} {labels.modules[lang]}
-					</strong>
-					<a className="btn primary" href={url(admissionPath(c), lang)}>
+					<a className="btn primary" href={url(programPath(c), lang)}>
+						{labels.program[lang]}{" "}
+						<span className="arrow" aria-hidden="true">
+							→
+						</span>
+					</a>
+					<a className="btn" href={url(admissionPath(c), lang)}>
 						{labels.openCall[lang]}
 					</a>
 				</div>
-			</Intro>
+			</Feature>
 			<div className="wrap content stack">
+				<section className="practice">
+					<h2>
+						{
+							tr(
+								"Dalla teoria alla pratica clinica",
+								"From theory to clinical practice",
+								"De la teoría a la práctica clínica",
+							)[lang]
+						}
+					</h2>
+					<p>{training[lang]}</p>
+				</section>
 				<div className="cards">
 					<section className="stack">
 						<h2>{labels.program[lang]}</h2>
@@ -76,19 +90,21 @@ export default async function CoursePage({ params }: CourseRoute) {
 						</h2>
 						<p>
 							{
-								tr(
-									"Verifica i titoli di studio ammessi e le condizioni per chi ha conseguito il titolo all’estero nelle indicazioni di Ateneo.",
-									"Check the university information for eligible qualifications and the conditions for degrees obtained abroad.",
-									"Consulta las indicaciones de la Universidad sobre las titulaciones admitidas y los títulos obtenidos en el extranjero.",
-								)[lang]
+								(c.slug === "medici"
+									? labels.medicalDegree
+									: labels.nursingDegree)[lang]
 							}
 						</p>
-						<a className="btn" href={c.sheet}>
-							{labels.sheet[lang]}
+						<a
+							className="btn"
+							href={url(admissionPath(c) + "#documenti", lang)}
+						>
+							{labels.documents[lang]}
 						</a>
 					</section>
 				</div>
-				<dl className={`facts ${c.slug}`}>
+				<ClinicalGuide course={c.slug} lang={lang} />
+				<dl className="facts">
 					{facts.map(([name, value]) => (
 						<div key={name.it}>
 							<dt>{name[lang]}</dt>
@@ -96,6 +112,7 @@ export default async function CoursePage({ params }: CourseRoute) {
 						</div>
 					))}
 				</dl>
+				<UniversityDocuments course={c.slug} lang={lang} />
 				<div className="actions">
 					<a className="text-link" href={url("/chi-siamo", lang)}>
 						{labels.team[lang]}

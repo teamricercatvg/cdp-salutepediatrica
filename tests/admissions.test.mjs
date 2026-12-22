@@ -7,6 +7,10 @@ import {
 	cleanAnswers,
 	issues,
 	requiredAttachments,
+	clinicalAttachments,
+	clinicalStatus,
+	declarations,
+	allowedAttachments,
 	missingAttachments,
 	fields,
 	levels,
@@ -15,6 +19,7 @@ import {
 import { romeInput, romeInstant } from "../lib/admissions/rome.ts";
 const complete = {
 	firstName: "Sofía",
+	motivation: "Obiettivi",
 	lastName: "Test",
 	birthDate: "1990-04-04",
 	birthCity: "Roma",
@@ -32,6 +37,7 @@ const complete = {
 	italian: "no",
 	english: "no",
 	privacy: true,
+	clinicalNotice: true,
 	truth: true,
 };
 test("M5 v3 · 249 countries, three complete languages, no minimum CEFR, dual EU citizenship", () => {
@@ -45,7 +51,7 @@ test("M5 v3 · 249 countries, three complete languages, no minimum CEFR, dual EU
 			for (const lang of ["it", "en", "es"]) assert.ok(text[lang]);
 	assert.equal(Object.keys(levels).length, 7);
 	assert.deepEqual(issues(cleanAnswers(complete)), []);
-	assert.deepEqual(missingAttachments(complete, {}), ["cv"]);
+	assert.deepEqual(missingAttachments(complete, {}), ["cv", "degreeCopy"]);
 	for (const f of visibleFields(complete).filter((f) => !f.optional))
 		assert(
 			issues(cleanAnswers({ ...complete, [f.key]: undefined })).some(
@@ -175,13 +181,12 @@ test("§1.5 · citizenship, country of practice, recognition and all mandatory f
 		"passport",
 		"employment",
 		"cv",
-		"motivationLetter",
 		"endorsement",
 		"commitment",
 	]);
 	const foreign = { ...local, practiceCountry: "GT" };
 	const all = requiredAttachments(foreign);
-	assert.equal(all.length, 10);
+	assert.equal(all.length, 9);
 	assert.ok(all.includes("recognition"));
 	const files = Object.fromEntries(
 		all.map((kind) => [kind, { status: "available" }]),
@@ -199,7 +204,7 @@ test("§1.5 · citizenship, country of practice, recognition and all mandatory f
 		nationalities: ["SV", "DE"],
 		residence: "SV",
 	});
-	assert.deepEqual(requiredAttachments(dual), ["cv"]);
+	assert.deepEqual(requiredAttachments(dual), ["cv", "degreeCopy"]);
 	assert.equal(dual.practiceCountry, undefined);
 	assert.equal(dual.professionalDegreeCountry, undefined);
 	assert.deepEqual(
@@ -211,4 +216,127 @@ test("§1.5 · citizenship, country of practice, recognition and all mandatory f
 			(i) => i.key === "nationalities",
 		),
 	);
+});
+test("M5 · duration and document language choices", () => {
+	const data = {
+		...complete,
+		awarded: "abroad",
+		degreeLanguage: "it",
+		transcriptLanguage: "es",
+		duration: "12",
+		unit: "semesters",
+	};
+	assert.deepEqual(issues(cleanAnswers(data)), []);
+	for (const invalid of [
+		{ degreeLanguage: "??" },
+		{ transcriptLanguage: "??" },
+		{ duration: "0" },
+		{ unit: "days" },
+	])
+		assert.throws(() => cleanAnswers({ ...data, ...invalid }));
+});
+test("M5 · keep existing free text in drafts until a new language is chosen", () => {
+	const previous = {
+		...complete,
+		awarded: "abroad",
+		degreeLanguage: "Italiano",
+		transcriptLanguage: "en",
+	};
+	const draft = cleanAnswers(previous, previous);
+	assert.equal(draft.degreeLanguage, "Italiano");
+	assert.deepEqual(
+		issues(draft).map((f) => f.key),
+		["degreeLanguage"],
+	);
+	assert.throws(() =>
+		cleanAnswers({ ...draft, degreeLanguage: "changed" }, previous),
+	);
+});
+
+test("Clinical PDFs · distinct upload phases across countries", () => {
+	for (const country of ["SV", "KE", "BR", "IN"]) {
+		const a = {
+			nationalities: [country],
+			professionalDegreeCountry: country,
+			practiceCountry: country,
+		};
+		const all = [
+			...allowedAttachments(a),
+			...allowedAttachments(a, "supplement"),
+		];
+		assert.deepEqual(allowedAttachments(a), requiredAttachments(a));
+		assert.deepEqual(
+			allowedAttachments(a, "supplement"),
+			clinicalAttachments(a),
+		);
+		assert.equal(clinicalAttachments(a).length, 7);
+		assert.equal(new Set(all).size, all.length);
+		assert.deepEqual(missingAttachments(a, {}), requiredAttachments(a));
+		assert.deepEqual(
+			clinicalAttachments({ ...a, nationalities: ["IT", country] }),
+			["identity", "registration", "transcript", "licence", "insurance"],
+		);
+		assert.deepEqual(
+			clinicalAttachments({ ...a, professionalDegreeCountry: "FR" }),
+			["transcript", "licence", "insurance"],
+		);
+	}
+});
+test("Italy · degree and CV required, optional documents never block submission", () => {
+	const a = { nationalities: ["IT"] };
+	assert.deepEqual(requiredAttachments(a), ["cv", "degreeCopy"]);
+	const available = { status: "available" };
+	assert.deepEqual(
+		missingAttachments(a, { cv: available, degreeCopy: available }),
+		[],
+	);
+	assert.equal(new Set(allowedAttachments(a)).size, 2);
+});
+test("Motivation letter · mandatory text with 500 character limit", () => {
+	const letter = "à ".repeat(249) + "ab";
+	assert.equal(
+		cleanAnswers({ ...complete, motivation: letter }).motivation,
+		letter,
+	);
+	assert.throws(() => cleanAnswers({ ...complete, motivation: letter + "a" }));
+	for (const motivation of ["  ", letter + "a"])
+		assert.deepEqual(
+			issues({ ...complete, motivation }).map((f) => f.key),
+			["motivation"],
+		);
+	assert.ok(!allowedAttachments(complete).includes("motivationLetter"));
+});
+
+test("Clinical notice is acknowledged before submission in all languages", () => {
+	assert.deepEqual(
+		issues(cleanAnswers({ ...complete, clinicalNotice: false })).map(
+			(f) => f.key,
+		),
+		["clinicalNotice"],
+	);
+	for (const lang of ["it", "en", "es"]) {
+		const snapshot = declarations(lang, "infermieri");
+		assert.ok(snapshot.clinicalNotice);
+		assert.equal(snapshot.clinicalGuide, "infermieri-" + lang + "-2026-12");
+	}
+});
+test("Clinical review never validates a pending or replaced document", () => {
+	const review = { decision: "validated", document_id: "a" };
+	assert.equal(
+		clinicalStatus(review, { id: "a", status: "available" }),
+		"validated",
+	);
+	assert.equal(
+		clinicalStatus(review, { id: "b", status: "available" }),
+		"review",
+	);
+	assert.equal(
+		clinicalStatus(review, { id: "a", status: "pending" }),
+		"review",
+	);
+	assert.equal(
+		clinicalStatus(review, { id: "a", status: "rejected" }),
+		"revise",
+	);
+	assert.equal(clinicalStatus({ decision: "exempt" }), "exempt");
 });

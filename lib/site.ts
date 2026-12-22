@@ -15,12 +15,20 @@ export const siteName = tr(
 	"Global pediatric health",
 	"Salud pediátrica global",
 );
+export const training = tr(
+	"Il percorso unisce lezioni interattive online e tirocini in strutture sanitarie di alto livello.",
+	"The course combines interactive online classes with clinical placements at leading healthcare facilities.",
+	"El curso combina clases interactivas en línea con prácticas en centros sanitarios de alto nivel.",
+);
 export const summary = tr(
-	"Due corsi per chi si occupa di bambini e neonati nei Paesi a basso e medio reddito. Le lezioni in inglese alternano attività in aula e formazione online.",
-	"Two courses for professionals caring for children and newborns in low- and middle-income countries. Classes are taught in English, both in person and online.",
-	"Dos cursos para profesionales que atienden a niños y recién nacidos en países de ingresos bajos y medios. Las clases se imparten en inglés, de forma presencial y en línea.",
+	"Due percorsi per medici e infermieri che si occupano di salute materno-infantile nei Paesi a basso e medio reddito. Lezioni interattive online e tirocini in strutture sanitarie di alto livello.",
+	"Two courses for doctors and nurses working in maternal and child health in low- and middle-income countries. Both combine interactive online classes with clinical placements at leading healthcare facilities.",
+	"Dos cursos para médicos y profesionales de enfermería que trabajan en salud maternoinfantil en países de ingresos bajos y medios. La formación combina clases interactivas en línea con prácticas en centros sanitarios de alto nivel.",
 );
 export const university = {
+	nursingStatute: "/ateneo/2026-2027/statuto-infermieri-60582.pdf",
+	nursingCriteria: "/ateneo/2026-2027/criteri-infermieri-60583.pdf",
+
 	med: "https://web.uniroma2.it/it/percorso/offerta_formativa/sezione/salute-pediatrica-e-neonatale-nei-paesi-a-basso-e-medio-reddito",
 	inf: "https://web.uniroma2.it/it/percorso/offerta_formativa/sezione/assistenza-infermieristica-in-area-pediatrica-e-neonatale-nei-paesi-a-basso-e-medio-reddito",
 	site: "https://web.uniroma2.it/",
@@ -36,22 +44,34 @@ export const university = {
 export const nav = {
 	"/": tr("Home", "Home", "Inicio"),
 	"/corsi": tr("Corsi", "Courses", "Cursos"),
+	"/news": tr("News", "News", "Noticias"),
 	"/ammissioni": tr("Ammissioni", "Admissions", "Admisiones"),
 	"/chi-siamo": tr("Chi siamo", "About us", "Quiénes somos"),
+	"/ammissioni/faq": tr("FAQ", "FAQ", "FAQ"),
 	"/contatti": tr("Contatti", "Contact", "Contacto"),
 };
 export const labels = {
 	program: tr("Programma", "Curriculum", "Programa"),
 	apply: tr("Come candidarsi", "How to apply", "Cómo postularse"),
 	call: tr(
-		"Bando di Ateneo",
-		"University call",
-		"Convocatoria de la Universidad",
+		"Bando ufficiale di Ateneo 2026/27 e aggiornamenti (in italiano)",
+		"Official university call for applications 2026/27 and updates (in Italian)",
+		"Convocatoria oficial de la Universidad 2026/27 y actualizaciones (en italiano)",
 	),
-	sheet: tr(
-		"Scheda di Ateneo",
-		"University course page",
-		"Ficha de la Universidad",
+	documents: tr(
+		"Documenti per la candidatura",
+		"Application documents",
+		"Documentos para la solicitud",
+	),
+	medicalDegree: tr(
+		"Il corso è rivolto a chi ha una laurea in Medicina e Chirurgia.",
+		"This course is for graduates in Medicine and Surgery.",
+		"El curso está dirigido a personas graduadas en Medicina.",
+	),
+	nursingDegree: tr(
+		"Il corso è rivolto a chi ha una laurea in Infermieristica.",
+		"This course is for nursing graduates.",
+		"El curso está dirigido a personas graduadas en Enfermería.",
 	),
 	faq: tr(
 		"Domande frequenti",
@@ -68,9 +88,9 @@ export const labels = {
 	next: tr("Successivo", "Next", "Siguiente"),
 	previous: tr("Precedente", "Previous", "Anterior"),
 	status: tr(
-		"Bando di Ateneo 2026/27 pubblicato. Apertura delle candidature per i due corsi da confermare.",
-		"The 2026/27 university call is available. Application dates for both courses are yet to be confirmed.",
-		"Ya se ha publicado la convocatoria universitaria 2026/27. Falta confirmar la apertura de solicitudes para ambos cursos.",
+		"Apertura delle candidature per i due corsi da confermare.",
+		"Application dates for both courses are awaiting confirmation.",
+		"Las fechas de solicitud de ambos cursos están pendientes de confirmación.",
 	),
 	provisional: tr(
 		"Programma indicativo. Gli insegnamenti e i crediti sono da confermare.",
@@ -80,9 +100,9 @@ export const labels = {
 	duration: tr("1 anno", "1 year", "1 año"),
 	modules: tr("moduli", "modules", "módulos"),
 	openCall: tr(
-		"Bando di ammissione",
-		"Call for applications",
-		"Convocatoria de admisión",
+		"Requisiti e candidatura",
+		"Requirements and application",
+		"Requisitos y solicitud",
 	),
 };
 export function url(path: string, lang: Language) {

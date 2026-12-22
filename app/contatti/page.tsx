@@ -1,5 +1,5 @@
 import { Intro, NextStep, Site } from "@/app/_components/site";
-import { language, tr, pageMeta, nav, university } from "@/lib/site";
+import { language, tr, pageMeta, nav, university, url } from "@/lib/site";
 const path = "/contatti";
 const lead = tr(
 	"Per scegliere a chi scrivere, parti dalla tua domanda. Indica il corso che ti interessa e l’anno accademico.",
@@ -8,6 +8,7 @@ const lead = tr(
 );
 const contacts = [
 	{
+		id: "cifapps",
 		title: tr(
 			"Programmi e lezioni",
 			"Curriculum and classes",
@@ -22,6 +23,7 @@ const contacts = [
 		email: "stefano.orlando@uniroma2.it",
 	},
 	{
+		id: "iscrizioni",
 		title: tr(
 			"Domanda e iscrizione",
 			"Applications and enrollment",
@@ -45,16 +47,32 @@ export default async function Contacts() {
 		<Site path={path} lang={lang}>
 			<Intro title={nav[path][lang]}>
 				<p className="lead">{lead[lang]}</p>
+				<a className="btn primary" href={url("/ammissioni/faq", lang)}>
+					{
+						tr(
+							"Consulta le domande frequenti (FAQ)",
+							"View frequently asked questions (FAQ)",
+							"Consulta las preguntas frecuentes (FAQ)",
+						)[lang]
+					}
+					<span className="arrow" aria-hidden="true">
+						→
+					</span>
+				</a>
 			</Intro>
-			<div className="wrap content cards">
-				{contacts.map(({ title, body, name, email }) => (
-					<section className="card stack" key={email}>
-						<h2>{title[lang]}</h2>
-						<p>{body[lang]}</p>
-						<strong lang="it">{name}</strong>
-						<a className="btn" href={`mailto:${email}`}>
-							{email}
-						</a>
+			<div className="wrap contacts">
+				{contacts.map(({ id, title, body, name, email }) => (
+					<section key={email} id={id}>
+						<div className="stack">
+							<h2>{title[lang]}</h2>
+							<p>{body[lang]}</p>
+						</div>
+						<div className="stack contact-details">
+							<span lang="it">{name}</span>
+							<a className="email-link" href={`mailto:${email}`}>
+								{email}
+							</a>
+						</div>
 					</section>
 				))}
 			</div>
