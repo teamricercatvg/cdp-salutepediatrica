@@ -49,6 +49,18 @@ export default async function CoursePage({ params }: CourseRoute) {
 				</div>
 			</Feature>
 			<div className="wrap content stack">
+				<section className="practice">
+					<h2>
+						{
+							tr(
+								"A chi è rivolto",
+								"Who this course is for",
+								"A quién va dirigido",
+							)[lang]
+						}
+					</h2>
+					<p>{c.audience[lang]}</p>
+				</section>
 				<section className="practice outcomes">
 					<h2>
 						{tr("Cosa imparerai", "What you’ll learn", "Qué aprenderás")[lang]}

@@ -195,6 +195,11 @@ export const courses = [
 			"From newborn care to pediatric emergencies, with a focus on public health.",
 			"Desde la atención al recién nacido hasta las urgencias pediátricas, con especial atención a la salud pública.",
 		),
+		audience: tr(
+			"Il corso è rivolto a medici che lavorano o desiderano lavorare con bambini e neonati in contesti con risorse limitate. È pensato per chi vuole affiancare alla pratica clinica la prevenzione e la tutela della salute di madri e bambini.",
+			"This course is for doctors who work or plan to work with children and newborns in settings with limited resources. It is designed for those who want to combine clinical care with disease prevention and health promotion for mothers and children.",
+			"El curso se dirige a profesionales de la medicina que trabajan o desean trabajar con niños y recién nacidos en entornos con recursos limitados. Está pensado para quienes quieren combinar la atención clínica con la prevención y la promoción de la salud maternoinfantil.",
+		),
 		outcomes: [
 			tr(
 				"Valutare le urgenze pediatriche e riconoscere quando serve un intervento chirurgico.",
@@ -251,6 +256,11 @@ export const courses = [
 			"L’assistenza infermieristica al bambino e al neonato, dalla presa in carico alle cure intensive.",
 			"Nursing care for children and newborns, from initial assessment to intensive care.",
 			"Atención de enfermería a niños y recién nacidos, desde la valoración inicial hasta los cuidados intensivos.",
+		),
+		audience: tr(
+			"Il corso è rivolto a infermiere e infermieri che lavorano o desiderano lavorare in pediatria e neonatologia in contesti con risorse limitate. È pensato per chi vuole seguire il bambino dalla prima valutazione alle cure intensive, in collaborazione con l’équipe.",
+			"This course is for nurses who work or plan to work in pediatric and neonatal care in settings with limited resources. It is designed for those who want to work as part of a team caring for children from initial assessment through intensive care.",
+			"El curso se dirige a profesionales de enfermería que trabajan o desean trabajar en pediatría y neonatología en entornos con recursos limitados. Está pensado para quienes quieren cuidar al niño en equipo, desde la valoración inicial hasta los cuidados intensivos.",
 		),
 		outcomes: [
 			tr(
