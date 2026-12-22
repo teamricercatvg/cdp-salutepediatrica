@@ -322,3 +322,15 @@ test("Documenti ufficiali separati dalle guide cliniche per corso e lingua", asy
 		}
 	}
 });
+
+test("Candidatura senza corso e accesso ai due moduli riservati", async ({
+	page,
+}) => {
+	await page.goto("/area/candidatura?lang=en");
+	await expect(page).toHaveURL("/ammissioni?lang=en");
+	for (const course of ["medici", "infermieri"]) {
+		const response = await page.goto("/area/candidatura/" + course);
+		await expect(page).toHaveURL("/login");
+		expect(response?.status()).toBe(200);
+	}
+});
