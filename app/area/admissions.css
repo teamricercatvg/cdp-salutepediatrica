@@ -107,8 +107,8 @@
 	display: flex;
 	align-items: center;
 	gap: 14px;
-	padding: 14px 12px;
-	min-height: 60px;
+	padding: 12px 12px 22px;
+	min-height: 68px;
 	width: 100%;
 	text-align: left;
 	font-weight: 600;
@@ -132,7 +132,30 @@
 	color: var(--violet);
 	font-variant-numeric: tabular-nums;
 }
-.m5-done {
+.m5-completion {
+	position: absolute;
+	left: 12px;
+	bottom: 10px;
+	width: calc(100% - 24px);
+	height: 5px;
+	border: none;
+	border-radius: 6px;
+	overflow: hidden;
+	appearance: none;
+	background: var(--line);
+}
+.m5-completion::-webkit-progress-bar {
+	background: var(--line);
+}
+.m5-completion::-webkit-progress-value {
+	background: var(--brand);
+}
+.m5-completion::-moz-progress-bar {
+	background: var(--brand);
+}
+.m5-percent {
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
 	color: var(--brand);
 	margin-left: auto;
 }
@@ -655,7 +678,9 @@
 	.m5-index :is(button, a) {
 		justify-content: center;
 		min-height: 48px;
-		padding: 8px 0;
+		flex-direction: column;
+		gap: 1px;
+		padding: 4px 0 16px;
 	}
 	.m5-index :is(button, a)[aria-current] {
 		box-shadow: inset 0 -3px var(--brand);
@@ -674,11 +699,14 @@
 		height: 1px;
 		overflow: hidden;
 	}
-	.m5-done {
-		font-size: 0.75rem;
-		position: absolute;
-		top: 2px;
-		right: 2px;
+	.m5-completion {
+		left: 4px;
+		width: calc(100% - 8px);
+		bottom: 8px;
+	}
+	.m5-percent {
+		margin: 0;
+		font-size: 0.6875rem;
 	}
 	.m5-preview {
 		gap: 32px;
@@ -754,6 +782,36 @@
 	background: var(--lavender);
 	color: var(--violet);
 }
-.clinical-status[data-status="validated"] { background: var(--green); color: var(--brand); }
-.clinical-status[data-status="revise"] { background: #fff0df; color: #773307; }
-.m5 [data-field="clinicalNotice"] { display: grid; gap: 8px; }
+.clinical-status[data-status="validated"] {
+	background: var(--green);
+	color: var(--brand);
+}
+.clinical-status[data-status="revise"] {
+	background: #fff0df;
+	color: #773307;
+}
+.m5 [data-field="clinicalNotice"] {
+	display: grid;
+	gap: 8px;
+}
+
+.student-accounts {
+	list-style: none;
+	width: 100%;
+	padding: 0;
+	border-top: 2px solid var(--brand);
+}
+.student-accounts li {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1.25fr 1.5fr;
+	align-items: center;
+	gap: 16px;
+	padding-block: 20px;
+	border-bottom: 1px solid var(--line);
+}
+@media (max-width: 800px) {
+	.student-accounts li {
+		grid-template-columns: 1fr;
+		gap: 6px;
+	}
+}

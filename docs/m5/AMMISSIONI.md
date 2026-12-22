@@ -90,3 +90,9 @@ Dopo l’ammissione, manager e admin selezionano nel dettaglio della domanda le 
 La lista clinica completa è proposta alla segreteria per sole cittadinanze extra UE e titolo professionale extra UE. Per gli altri profili si mantengono le voci di base pertinenti senza duplicare gli allegati di ammissione. Bollo e dichiarazione del direttore non prevedono caricamento da parte del candidato.
 
 Anteprima esclusivamente in sviluppo su `/anteprima-m5` per il modulo e `/anteprima-m5?fase=clinica&corso=infermieri` per gli stati simulati, senza invii o salvataggi.
+
+## Avanzamento e account
+
+Ogni barra misura la quota di campi obbligatori visibili compilati correttamente. Nella seconda sezione contano anche i PDF richiesti, solo dopo la verifica. Un campo facoltativo con un errore va corretto o svuotato. Il riepilogo considera tutti i requisiti della domanda. La percentuale si aggiorna durante la compilazione e non conferma il salvataggio o l’invio. In anteprima gli allegati non si possono caricare.
+
+L’icona con le iniziali apre l’area personale. Il pulsante «Esci» è accanto al titolo. Manager e admin trovano «Account studenti» in quel pannello. L’elenco in sola lettura include il ruolo student e le registrazioni contrassegnate dal server con cdp_signup, anche in attesa di conferma. Esclude lo staff. Mostra email, tipo di account, conferma e data di creazione. Il server verifica sessione e ruoli prima di leggere una pagina di Auth, poi filtra i risultati prima della visualizzazione. Le pagine corrispondono a gruppi di 100 account Auth e possono quindi contenere meno di 100 voci. La registrazione non certifica l’iscrizione al corso.

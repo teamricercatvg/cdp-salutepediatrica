@@ -1406,8 +1406,13 @@ dd {
 	padding: clamp(18px, 3vw, 32px);
 	gap: 12px;
 }
-.clinical-guide p { max-width: 82ch; }
-.clinical-guide .text-link, .m5-optional .text-link { width: fit-content; }
+.clinical-guide p {
+	max-width: 82ch;
+}
+.clinical-guide .text-link,
+.m5-optional .text-link {
+	width: fit-content;
+}
 
 .clinical-form {
 	display: grid;
@@ -1453,7 +1458,8 @@ dd {
 	background: var(--green);
 	text-decoration: none;
 }
-.university-docs li a:hover strong, .university-docs .text-link {
+.university-docs li a:hover strong,
+.university-docs .text-link {
 	text-decoration: underline;
 }
 .university-docs .document-type {
@@ -1480,4 +1486,43 @@ dd {
 }
 #documenti li::marker {
 	color: var(--violet);
+}
+
+.login-password > div {
+	position: relative;
+	margin-top: 8px;
+}
+.login-password input {
+	padding-right: 52px;
+}
+.account .login-password button {
+	position: absolute;
+	right: 2px;
+	top: 2px;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	min-height: 44px;
+	border: none;
+	color: var(--brand);
+	padding: 0;
+}
+.account .login-password button:hover {
+	background: var(--green);
+}
+.masthead .profile-link {
+	gap: 6px;
+	white-space: nowrap;
+	border-radius: 24px;
+}
+.account .account-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	width: 100%;
+}
+.account .account-heading form {
+	width: auto;
 }

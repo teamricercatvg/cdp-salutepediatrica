@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { languages } from "@/lib/access-copy";
 import type { Language } from "@/lib/site";
 import { t } from "@/lib/admissions/form";
@@ -58,5 +58,48 @@ export function PasswordPair({ lang }: { lang: Language }) {
 				/>
 			</label>
 		</>
+	);
+}
+
+export function LoginPassword({ lang }: { lang: Language }) {
+	const [visible, setVisible] = useState(false);
+	const label = visible
+		? t("Nascondi password", "Hide password", "Ocultar contraseña")
+		: t("Mostra password", "Show password", "Mostrar contraseña");
+	return (
+		<div className="login-password">
+			<label htmlFor="login-password">{languages[lang].password}</label>
+			<div>
+				<input
+					id="login-password"
+					type={visible ? "text" : "password"}
+					name="password"
+					autoComplete="current-password"
+					required
+				/>
+				<button
+					type="button"
+					onClick={() => setVisible(!visible)}
+					aria-label={label[lang]}
+					title={label[lang]}
+					aria-controls="login-password"
+				>
+					<svg
+						width="22"
+						height="22"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.8"
+						strokeLinecap="round"
+						aria-hidden="true"
+					>
+						<path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+						<circle cx="12" cy="12" r="3" />
+						{visible && <path d="M3 3L21 21" />}
+					</svg>
+				</button>
+			</div>
+		</div>
 	);
 }

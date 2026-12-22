@@ -97,3 +97,24 @@ test("La conferma non carica Google e non richiede una nuova password", async ({
 		"no-referrer",
 	);
 });
+
+test("Il login alterna la visibilità senza perdere la password o inviare il modulo", async ({
+	page,
+}) => {
+	await page.goto("/login?lang=it");
+	const field = page.locator('input[autocomplete="current-password"]');
+	await field.fill("test-locale");
+	await expect(field).toHaveAttribute("type", "password");
+	await page.getByRole("button", { name: "Mostra password" }).click();
+	await expect(field).toHaveAttribute("type", "text");
+	await page.getByRole("button", { name: "Nascondi password" }).press("Enter");
+	await expect(field).toHaveAttribute("type", "password");
+	await expect(field).toHaveValue("test-locale");
+});
+
+test("L’elenco degli account studenti richiede una sessione", async ({
+	page,
+}) => {
+	await page.goto("/area/studenti");
+	await expect(page).toHaveURL(/\/login$/);
+});

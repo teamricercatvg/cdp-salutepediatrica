@@ -59,27 +59,26 @@ export default async function Area({
 	));
 	const language = <input type="hidden" name="lang" value={lang} />;
 	return (
-		<Site
-			lang={lang}
-			path="/area"
-			accountAction={
-				<form action={logout}>
-					<button className="btn access" type="submit">
-						{t.logout}
-					</button>
-				</form>
-			}
-		>
+		<Site lang={lang} path="/area">
 			<div
 				className={
 					staff ? "account staff-area content" : "wrap account content"
 				}
 			>
-				<h1>
-					{staff
-						? tr("Pannello di gestione", "Dashboard", "Panel de gestión")[lang]
-						: t.area}
-				</h1>
+				<div className="account-heading">
+					<h1>
+						{staff
+							? tr("Pannello di gestione", "Dashboard", "Panel de gestión")[
+									lang
+								]
+							: t.area}
+					</h1>
+					<form action={logout}>
+						<button className="btn access" type="submit">
+							{t.logout}
+						</button>
+					</form>
+				</div>
 				{user.roles.some((r) => r !== "student") ? (
 					<p>
 						{user.email} · {user.roles.map((r) => t[r as Role]).join(", ")}
@@ -141,6 +140,15 @@ export default async function Area({
 								}{" "}
 								· {entries.filter((e) => !e.person && e.roles.length).length}
 							</p>
+							<a className="btn" href={url("/area/studenti", lang)}>
+								{
+									tr(
+										"Account studenti",
+										"Student accounts",
+										"Cuentas de estudiantes",
+									)[lang]
+								}
+							</a>
 							<a className="btn" href="#staff">
 								{
 									tr(

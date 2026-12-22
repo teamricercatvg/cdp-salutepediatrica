@@ -12,6 +12,7 @@ import {
 	declarations,
 	allowedAttachments,
 	missingAttachments,
+	sectionProgress,
 	fields,
 	levels,
 	visibleFields,
@@ -339,4 +340,24 @@ test("Clinical review never validates a pending or replaced document", () => {
 		"revise",
 	);
 	assert.equal(clinicalStatus({ decision: "exempt" }), "exempt");
+});
+
+test("Avanzamento per sezione, campi condizionali e stato dei documenti", () => {
+	const available = { status: "available" };
+	const files = { cv: available, degreeCopy: available };
+	assert.deepEqual(
+		sectionProgress(complete, files),
+		[100, 100, 100, 100, 100, 100],
+	);
+	const pending = sectionProgress(complete, {
+		...files,
+		cv: { status: "pending" },
+	});
+	assert.ok(pending[1] < 100 && pending[5] < 100);
+	assert.ok(
+		sectionProgress({ ...complete, nationalities: ["SV"] }, files)[1] <
+			pending[1],
+	);
+	assert.ok(sectionProgress({ ...complete, privacy: false }, files)[4] < 100);
+	assert.equal(sectionProgress({}, {}).at(-1), 0);
 });

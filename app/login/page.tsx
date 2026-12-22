@@ -1,6 +1,6 @@
 import { signup } from "@/lib/admissions/server";
 import { GoogleButton } from "./google-button";
-import { PasswordPair } from "./password-pair";
+import { LoginPassword, PasswordPair } from "./password-pair";
 import { Site } from "../_components/site";
 import { language, tr, url, nav, type Translation } from "@/lib/site";
 import { languages } from "@/lib/access-copy";
@@ -273,17 +273,7 @@ export default async function Login({
 									/>
 								</label>
 							)}
-							{mode === "login" && (
-								<label>
-									{t.password}
-									<input
-										type="password"
-										name="password"
-										autoComplete="current-password"
-										required
-									/>
-								</label>
-							)}
+							{mode === "login" && <LoginPassword lang={lang} />}
 							{(mode === "register" || mode === "set") && (
 								<PasswordPair lang={lang} />
 							)}

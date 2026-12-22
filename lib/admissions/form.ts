@@ -691,6 +691,38 @@ export function issues(a: Answers) {
 	});
 	return problems;
 }
+export function sectionProgress(
+	data: Answers,
+	files: Files,
+	invalid = issues(data),
+) {
+	const required = visibleFields(data).filter(
+		(f) => !f.optional || invalid.includes(f),
+	);
+	const counts = sections.slice(0, -1).map((_, i) => {
+		const total =
+			required.filter((f) => f.section === i).length +
+			(i === 1 ? requiredAttachments(data).length : 0);
+		const missing =
+			invalid.filter((f) => f.section === i).length +
+			(i === 1 ? missingAttachments(data, files).length : 0);
+		return { total, missing };
+	});
+	// Review reflects the whole application, weighted by required items.
+	counts.push(
+		counts.reduce(
+			(sum, item) => ({
+				total: sum.total + item.total,
+				missing: sum.missing + item.missing,
+			}),
+			{ total: 0, missing: 0 },
+		),
+	);
+	return counts.map(({ total, missing }) =>
+		total ? Math.round((100 * (total - missing)) / total) : 100,
+	);
+}
+
 export function dateTime(iso: string, lang: Language) {
 	return new Intl.DateTimeFormat(lang, {
 		timeZone: "Europe/Rome",

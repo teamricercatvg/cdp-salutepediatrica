@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { accountInitials } from "@/lib/access";
 import Image from "next/image";
 import { Site, SiteTitle } from "./_components/site";
 import { languages } from "@/lib/access-copy";
@@ -15,7 +15,7 @@ export default async function Home() {
 	const lang = await language();
 	const calls = await windows();
 	const open = calls.some((call) => call.active);
-	const hasSession = (await cookies()).has("cdp_session");
+	const initials = await accountInitials().catch(() => null);
 	const paths = [
 		{
 			icon: "M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21",
@@ -45,10 +45,10 @@ export default async function Home() {
 				"Sign in as a student or staff member.",
 				"Accede como estudiante o miembro del equipo.",
 			),
-			action: hasSession
+			action: initials
 				? tr("Entra", "Go to my account", "Entrar")[lang]
 				: languages[lang].login,
-			href: hasSession ? "/area" : "/login",
+			href: initials ? "/area" : "/login",
 		},
 	];
 

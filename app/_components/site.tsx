@@ -1,4 +1,4 @@
-import { cookies } from "next/headers";
+import { accountInitials } from "@/lib/access";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import portrait from "@/public/madre-bambino.png";
@@ -23,21 +23,14 @@ type SiteProps = {
 	path: string;
 	children: ReactNode;
 	query?: Record<string, string>;
-	accountAction?: ReactNode;
 };
 
-export async function Site({
-	lang,
-	path,
-	children,
-	query = {},
-	accountAction,
-}: SiteProps) {
+export async function Site({ lang, path, children, query = {} }: SiteProps) {
 	const t = languages[lang];
-	const start = path === "/";
+	const initials = await accountInitials().catch(() => null);
+	const start = path === "/" && !initials;
 	const login = path === "/login";
 	const account = login || path.startsWith("/area") || path === "/anteprima-m5";
-	const hasSession = (await cookies()).has("cdp_session");
 	const current =
 		pages.find((page) => path === page) ??
 		pages.find((page) => path.startsWith(page + "/"));
@@ -140,20 +133,41 @@ export async function Site({
 							</>
 						)}
 					</nav>
-					{accountAction ??
-						(!login && !start && (
-							<a
-								className="btn access"
-								href={url(hasSession ? "/area" : "/login", lang)}
+					{initials ? (
+						<a
+							className="btn access profile-link"
+							href={url("/area", lang)}
+							title={t.area}
+							aria-label={t.area + " · " + initials}
+						>
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+								aria-hidden="true"
 							>
-								{hasSession ? t.area : t.login}
+								<circle cx="12" cy="7" r="4" />
+								<path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+							</svg>
+							{initials}
+						</a>
+					) : (
+						!login &&
+						!start && (
+							<a className="btn access" href={url("/login", lang)}>
+								{t.login}
 							</a>
-						))}
+						)
+					)}
 				</div>
 			</header>
 			<main
 				id="content"
-				className={start ? undefined : "watermark"}
+				className={path === "/" ? undefined : "watermark"}
 				tabIndex={-1}
 			>
 				{children}

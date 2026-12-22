@@ -27,6 +27,7 @@ import {
 	notice,
 	noticeLink,
 	sections,
+	sectionProgress,
 	t,
 	visibleFields,
 } from "@/lib/admissions/form";
@@ -157,8 +158,9 @@ export function Editor({
 		pending = useRef(false),
 		dialog = useRef<HTMLDialogElement>(null),
 		heading = useRef<HTMLHeadingElement>(null);
+	const invalid = issues(data);
 	const missing: Field[] = [
-		...issues(data),
+		...invalid,
 		...missingAttachments(data, files).map((kind) => ({
 			key: "file-" + kind,
 			section: 1,
@@ -300,7 +302,7 @@ export function Editor({
 					current={step}
 					onMove={move}
 					busy={busy}
-					missing={missing}
+					percentages={sectionProgress(data, files, invalid)}
 				/>
 				<div className="m5-editor">
 					<h2 tabIndex={-1} ref={heading}>
@@ -842,13 +844,13 @@ function StepIndex({
 	current,
 	onMove,
 	busy,
-	missing,
+	percentages,
 }: {
 	lang: Language;
 	current: number;
 	onMove?: (step: number) => void;
 	busy?: boolean;
-	missing?: Field[];
+	percentages: number[];
 }) {
 	const titles = onMove ? sections : sections.slice(0, 5);
 	const indexLabel = t(
@@ -862,23 +864,20 @@ function StepIndex({
 				<p className="eyebrow">{indexLabel}</p>
 				<ol>
 					{titles.map((title, i) => {
-						const complete =
-							missing && i < 5 && !missing.some((f) => f.section === i);
+						const percent = percentages[i];
 						const item = (
 							<>
 								<span className="m5-number" aria-hidden="true">
 									{stepNumber(i)}
 								</span>
 								<span className="m5-step-name">{title[lang]}</span>
-								{complete && (
-									<span
-										role="img"
-										className="m5-done"
-										aria-label={t("Completata", "Complete", "Completada")[lang]}
-									>
-										✓
-									</span>
-								)}
+								<span className="m5-percent">{percent}%</span>
+								<progress
+									className="m5-completion"
+									max={100}
+									value={percent}
+									aria-label={title[lang]}
+								/>
 							</>
 						);
 						return (
@@ -922,7 +921,7 @@ function StepIndex({
 	);
 }
 
-function PreviewIndex({ lang }: { lang: Language }) {
+function PreviewIndex({ lang, answers }: { lang: Language; answers: Answers }) {
 	const [current, setCurrent] = useState(0);
 
 	useEffect(() => {
@@ -959,7 +958,13 @@ function PreviewIndex({ lang }: { lang: Language }) {
 			window.removeEventListener("resize", resize);
 		};
 	}, []);
-	return <StepIndex lang={lang} current={current} />;
+	return (
+		<StepIndex
+			lang={lang}
+			current={current}
+			percentages={sectionProgress(answers, {})}
+		/>
+	);
 }
 
 function SectionHint({ step, lang }: { step: number; lang: Language }) {
@@ -1114,7 +1119,7 @@ export function Preview({ lang }: { lang: Language }) {
 				</label>
 			</div>
 			<div className="m5-layout">
-				<PreviewIndex lang={lang} />
+				<PreviewIndex lang={lang} answers={answers} />
 				<div className="m5-preview">
 					{sections.slice(0, 5).map((title, i) => (
 						<section
